@@ -621,3 +621,5 @@ html[lang="en"] .wordmark strong {
     gap: 6px;
   }
 }
+
+.offline-download{display:inline-block;padding:5px 8px;margin:3px 5px;color:inherit;border-bottom:1px solid currentColor;font:inherit;font-size:12px;line-height:1.4;text-underline-offset:3px}.offline-download:focus-visible{outline:2px solid currentColor;outline-offset:3px}.offline-download [lang="en"]{display:none}html:lang(en) .offline-download [lang="zh-Hant"]{display:none}html:lang(en) .offline-download [lang="en"]{display:inline}

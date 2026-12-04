@@ -1,6 +1,6 @@
 # Sevenfold Corridor 素材與授權
 
-2026-12-03 核對並下載。實際部署檔案與 SHA-256 以 `src/assets/manifest.json` 為準。原始素材保存在 `../_shared-assets/sevenfold-materials/`，不整包部署。
+2026-12-03 核對並下載。實際部署檔案與 SHA-256 以 `src/assets/manifest.json` 為準。原始素材保存在 `../../_shared-assets/sevenfold-materials/`，不整包部署。
 
 | 用途 | 素材與作者 | 授權與來源 | 處理 |
 | --- | --- | --- | --- |

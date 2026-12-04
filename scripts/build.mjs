@@ -73,3 +73,6 @@ console.log(
   "bytes. Assets verified:",
   rows.length,
 );
+
+// The identical, fully embedded file is available from the public download link.
+await fs.copyFile('sevenfold_corridor.html','dist/sevenfold_corridor.html');
