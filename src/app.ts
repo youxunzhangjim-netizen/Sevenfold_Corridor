@@ -514,6 +514,8 @@ function refresh() {
     ["pocket-label", "隨身物件", "Keepsakes"],
     ["chapters", "測繪目錄", "Survey index"],
     ["hint", "需要一點提示", "A little hint"],
+    ["zoom-in", "放大", "Closer"],
+    ["zoom-out", "縮小", "Wider"],
   ] as const)
     text(id, t(zh, en));
   text("language", t("EN", "繁中"));
