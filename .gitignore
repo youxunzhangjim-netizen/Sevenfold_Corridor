@@ -1,0 +1,13 @@
+node_modules/
+dist/
+reports/
+.tools/
+
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.log
+__pycache__/
+.DS_Store

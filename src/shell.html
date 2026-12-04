@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#eee7d7" />
+    <meta
+      name="description"
+      content="回廊七日 — 一場在海邊老旅館的年代與記憶測繪。A quiet architectural puzzle at a seaside inn."
+    />
+    <title>回廊七日 · Sevenfold Corridor</title>
+    <!-- APP_STYLE -->
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <a class="wordmark" href="#" id="home" aria-label="遊戲說明"
+          ><svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M8 36V12h30v24H16V20h14v9H23" />
+            <path d="M8 40h30M42 12v24" class="red" /></svg
+          ><span
+            ><strong id="brand">回廊七日</strong
+            ><small>SEVENFOLD CORRIDOR</small></span
+          ></a
+        >
+        <nav>
+          <button id="journal">手帳</button><button id="help">說明</button
+          ><button id="settings">設定</button
+          ><button id="language" aria-label="Switch language">EN</button>
+        </nav>
+      </header>
+      <main>
+        <section class="drawing">
+          <div class="plate-head">
+            <div>
+              <span id="chapter" class="eyebrow"></span>
+              <h1 id="wing-title"></h1>
+            </div>
+            <span class="stamp" id="survey-stamp">測繪中</span>
+          </div>
+          <div id="blueprintFrame">
+            <canvas
+              id="map"
+              tabindex="0"
+              aria-label="旅館平面圖，方向鍵移動，E 互動"
+            ></canvas>
+            <div class="zoom">
+              <button id="zoom-out" aria-label="Zoom out">−</button
+              ><button id="zoom-in" aria-label="Zoom in">＋</button>
+            </div>
+          </div>
+          <div class="action-strip">
+            <p id="nearby" aria-live="polite"></p>
+            <button id="interact">閱讀 / 開門</button>
+          </div>
+          <div class="touch-controls" aria-label="Movement controls">
+            <div class="dpad">
+              <button data-dir="up" aria-label="Move up">↑</button
+              ><button data-dir="left" aria-label="Move left">←</button
+              ><button data-dir="down" aria-label="Move down">↓</button
+              ><button data-dir="right" aria-label="Move right">→</button>
+            </div>
+            <span id="touch-tip"></span>
+          </div>
+        </section>
+        <aside>
+          <div class="time-title">
+            <span id="paper-label">當前紙頁</span><strong id="year">1999</strong
+            ><span id="weather"></span>
+          </div>
+          <div id="papers" aria-label="Current paper"></div>
+          <section class="brief">
+            <h2 id="objective-label">這一幅的委託</h2>
+            <p id="objective"></p>
+            <button id="hint">需要一點提示</button>
+            <p id="hint-text" class="hint" aria-live="polite"></p>
+          </section>
+          <section class="inventory">
+            <h2 id="pocket-label">隨身物件</h2>
+            <p id="items"></p>
+          </section>
+          <div class="sidebar-bottom">
+            <button id="chapters">測繪目錄</button><span id="progress"></span
+            ><span id="save-state" role="status"></span>
+          </div>
+        </aside>
+      </main>
+      <footer>
+        <span>又尋數位工作室 · YFind Digital Studio</span>
+        <div>
+          <button id="credits">素材鳴謝</button
+          ><a
+            id="report"
+            href="mailto:youxunzhangjim@gmail.com?subject=Sevenfold%20Corridor%20issue"
+            >回報問題</a
+          >
+        </div>
+      </footer>
+    </div>
+    <dialog id="modal">
+      <form method="dialog">
+        <button class="close" aria-label="Close">×</button>
+      </form>
+      <div id="modal-content"></div>
+    </dialog>
+    <section id="error-boundary" hidden role="alert">
+      <h1>無法開啟測繪圖 / Unable to open the drawing</h1>
+      <p id="error-message"></p>
+      <button id="reload">重新載入 / Reload</button
+      ><button id="clear-save">重置本遊戲進度 / Reset this game</button>
+    </section>
+    <!-- APP_SCRIPT -->
+  </body>
+</html>

@@ -1,0 +1,92 @@
+[
+  {
+    "file": "textures/tatami_mat.jpg",
+    "source": "https://polyhaven.com/a/tatami_mat",
+    "author": "Charlotte Baglioni",
+    "license": "CC0-1.0",
+    "changes": "512px resize; runtime tint",
+    "bytes": 21142,
+    "sha256": "97e70fa1cf581b8b9f8450b08fc67134b6ec1253d2461d6baa1e45f977df3cd5"
+  },
+  {
+    "file": "textures/wood_floor.jpg",
+    "source": "https://polyhaven.com/a/wood_floor",
+    "author": "Dimitrios Savva",
+    "license": "CC0-1.0",
+    "changes": "512px resize; runtime tint",
+    "bytes": 21497,
+    "sha256": "c28e385a604cdccc5a7aee1e5dc7321e8bf24e10ac2d5a4cdfd4c44b508e01b0"
+  },
+  {
+    "file": "audio/sea.mp3",
+    "source": "https://bigsoundbank.com/sea-waves-s0266.html",
+    "author": "DenisChardonnet",
+    "license": "CC0-1.0",
+    "changes": "58-second excerpt; MP3 80kbps, edge fades",
+    "bytes": 580316,
+    "sha256": "8a37c3215c26db5582ea69f4b5b40c83377fa01b23e17212faf30e20aecd58b1"
+  },
+  {
+    "file": "audio/rain.mp3",
+    "source": "https://bigsoundbank.com/summer-rain-on-terrace-s1019.html",
+    "author": "Joseph SARDIN",
+    "license": "CC0-1.0",
+    "changes": "40-second excerpt; MP3 80kbps, edge fades",
+    "bytes": 401140,
+    "sha256": "ef8d1633fe01db3a48a4eca6ea785daafee636ba9db53809088de2aae9876112"
+  },
+  {
+    "file": "audio/clock.mp3",
+    "source": "https://bigsoundbank.com/clock-s0007.html",
+    "author": "Joseph SARDIN",
+    "license": "CC0-1.0",
+    "changes": "9-second excerpt; MP3 80kbps, edge fades",
+    "bytes": 91053,
+    "sha256": "4cdb1d4aab6c484104b718e28288f4af42f8c84d9389b4fb9f68a1c634f63bd8"
+  },
+  {
+    "file": "audio/paper.mp3",
+    "source": "https://bigsoundbank.com/pages-that-turn-5-s2212.html",
+    "author": "Joseph SARDIN",
+    "license": "CC0-1.0",
+    "changes": "1.8-second excerpt; MP3 80kbps",
+    "bytes": 19095,
+    "sha256": "e9031c5d4ab1c2c7d2c949ce8da7604c21776bf9972a1c20e1905dd6203602c8"
+  },
+  {
+    "file": "audio/childhood.mp3",
+    "source": "https://www.scottbuckley.com.au/library/childhood/",
+    "author": "Scott Buckley",
+    "license": "CC-BY-4.0",
+    "changes": "Full work; MP3 96kbps, reduced runtime volume",
+    "bytes": 1646084,
+    "sha256": "a0d0b621ffeccc0ea6710b64fce5b1e590aba64755ea390dcc1be6a4014fa9a8"
+  },
+  {
+    "file": "fonts/noto.woff2",
+    "source": "https://github.com/google/fonts/tree/main/ofl/notoseriftc",
+    "author": "Google / Noto project",
+    "license": "OFL-1.1",
+    "changes": "Weight 450, WOFF2 subset of all current game strings.",
+    "bytes": 113972,
+    "sha256": "19fafcba64deec62663b71c1f786e68046b6ad16fb8dedebf19405607694b68b"
+  },
+  {
+    "file": "fonts/cormorant.ttf",
+    "source": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+    "author": "Christian Thalmann",
+    "license": "OFL-1.1",
+    "changes": "Local static font from licensed Frostbell font collection.",
+    "bytes": 290392,
+    "sha256": "69e7ae35cba23d962227b86f99217c250e642e4c6f6104b4f3ec465039e4e2d8"
+  },
+  {
+    "file": "fonts/plex.ttf",
+    "source": "https://github.com/IBM/plex",
+    "author": "IBM Corp.",
+    "license": "OFL-1.1",
+    "changes": "Unmodified IBM Plex Mono Regular.",
+    "bytes": 135580,
+    "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+  }
+]

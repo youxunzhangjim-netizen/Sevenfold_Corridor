@@ -1,0 +1,866 @@
+import { WINGS } from "./data/wings";
+import {
+  initial,
+  move,
+  nearest,
+  collect,
+  complete,
+  enter,
+  loadSave,
+  pathTo,
+  ready,
+} from "./engine/game";
+import {
+  tr,
+  era,
+  rainy,
+  sheetKey,
+  type Lang,
+  type Text,
+  type State,
+  type Point,
+} from "./engine/model";
+import { Drafting } from "./render/drafting";
+import { RyokanAudio } from "./audio/ryokan";
+const q = <T extends HTMLElement = HTMLElement>(id: string) => {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`Missing element: ${id}`);
+  return el as T;
+};
+const KEY = "yfind.sevenfold.v1";
+const modal = q<HTMLDialogElement>("modal"),
+  body = q("modal-content"),
+  canvas = q<HTMLCanvasElement>("map");
+let state: State = initial(),
+  lang: Lang = "zh",
+  sound = true,
+  music = true,
+  saved = false,
+  storageError = false,
+  startMessage = "",
+  hints = 0,
+  route: Point[] = [],
+  destination: Point | null = null,
+  keys = new Set<string>(),
+  pointerDirection: Point | null = null,
+  elapsed = 0,
+  stepDistance = 0,
+  last = 0,
+  lastSave = 0,
+  stuck = 0,
+  alive = true,
+  focused = true,
+  shownWin = false,
+  observer: ResizeObserver | undefined;
+const t = (zh: string, en: string) => (lang === "zh" ? zh : en);
+const text = (id: string, s: string) => {
+  q(id).textContent = s;
+};
+function save() {
+  try {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ version: 1, state, lang, sound, music }),
+    );
+    storageError = false;
+  } catch (e) {
+    storageError = true;
+    console.warn("Local save unavailable", e);
+  }
+  text(
+    "save-state",
+    storageError
+      ? t("此瀏覽器無法保存進度", "Local saving is unavailable")
+      : t("進度僅存在此瀏覽器", "Saved only in this browser"),
+  );
+}
+function restore() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const d = loadSave(JSON.parse(raw), WINGS);
+      state = d.state;
+      lang = d.lang;
+      sound = d.sound;
+      music = d.music;
+      saved = true;
+    }
+  } catch (e) {
+    startMessage = t(
+      "原有進度無法讀取，已安全回到入口。",
+      "The saved drawing could not be read. Starting safely at the entrance.",
+    );
+    console.warn("Save rejected", e);
+  }
+}
+function empty() {
+  body.replaceChildren();
+  route = [];
+  destination = null;
+  keys.clear();
+  pointerDirection = null;
+  audio.pause();
+  if (!modal.open) modal.showModal();
+}
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  value: string,
+  parent: HTMLElement = body,
+) {
+  const n = document.createElement(tag);
+  n.textContent = value;
+  parent.append(n);
+  return n;
+}
+function title(kicker: string, heading: string) {
+  empty();
+  el("span", kicker).className = "eyebrow";
+  el("h2", heading);
+}
+function button(
+  label: string,
+  fn: () => void,
+  parent: HTMLElement = body,
+  primary = false,
+) {
+  const b = el("button", label, parent);
+  b.type = "button";
+  if (primary) b.className = "primary";
+  b.addEventListener("click", fn);
+  return b;
+}
+function close() {
+  modal.close();
+  void audio.resume();
+  canvas.focus({ preventScroll: true });
+}
+function actions() {
+  const a = el("div", "");
+  a.className = "dialog-actions";
+  return a;
+}
+function intro() {
+  const w = WINGS[state.wing];
+  title(tr(w.subtitle, lang), tr(w.title, lang));
+  el("p", tr(w.intro, lang));
+  if (startMessage) el("p", startMessage);
+  el(
+    "p",
+    t(
+      "方向鍵 / WASD 移動；E 或空白鍵閱讀、開門。也可點按地板走路。紅衣測繪員是你，朱紅小紙條可以閱讀。",
+      "Move with arrows / WASD; press E or Space to read or open a door. You can also tap the floor to walk. You are the surveyor in red; red-edged notes can be read.",
+    ),
+  );
+  const a = actions();
+  button(
+    saved
+      ? t("繼續測繪", "Continue surveying")
+      : t("走進旅館", "Enter the inn"),
+    () => {
+      close();
+      void audio.unlock();
+    },
+    a,
+    true,
+  );
+  button(t("先看操作", "How to explore"), help, a);
+}
+function help() {
+  title(
+    t("測繪員的小冊", "THE SURVEYOR’S NOTES"),
+    t("沿著走廊，慢慢讀", "Take your time"),
+  );
+  el(
+    "p",
+    t(
+      "① 移動：方向鍵、WASD，或點按想去的地板。手機也有方向按鈕，右下角可縮放。\n② 閱讀：走近朱紅紙條，按 E、空白鍵或「閱讀／開門」。已讀紙條會留下勾記。\n③ 紙頁：繞過庭院中央的古井或燈籠，觀察年份改變。順向和反向都能走；院子本身不能穿過。\n④ 開門：找到當前年代可以進入的房間，帶上物件到出口。門上的 × 表示它在這一頁關著。\n⑤ 提示：需要時再按「需要一點提示」，會逐步說得更具體。",
+      "① Move with arrows, WASD or a tap on the floor. Touch controls and zoom are also available.\n② Approach a red-edged note; press E, Space or Read / open. A tick marks notes already read.\n③ Circle a courtyard landmark and watch the paper year change. You can walk in either direction; the courtyard cannot be crossed.\n④ Visit rooms that open in this year and bring the required objects to the exit. An × marks a closed door.\n⑤ Ask for a hint whenever you need one. Each hint is more specific.",
+    ),
+  );
+  el(
+    "p",
+    t(
+      "R：重走本幕　M：靜音　Esc：關閉手帳\n開啟手帳、切換分頁或離開畫面時會暫停。進度只保存在這台裝置的此瀏覽器；沒有帳號、雲端上傳或追蹤。",
+      "R: restart this wing · M: mute · Esc: close notes\nThe game pauses while a panel is open or the tab is hidden. Progress stays in this browser on this device. No account, cloud uploads or tracking.",
+    ),
+  );
+  button(t("回到圖上", "Return to the drawing"), close, actions(), true);
+}
+function journal() {
+  title(
+    t("潮見莊 · 測繪手帳", "SHIOMI-SO · FIELD JOURNAL"),
+    t("收進紙頁的片刻", "Moments on paper"),
+  );
+  const w = WINGS[state.wing];
+  if (!state.notes.length)
+    el(
+      "p",
+      t(
+        "還沒有讀過的便箋。先走近庭院邊的信。",
+        "No notes yet. Approach the letter beside the courtyard.",
+      ),
+    );
+  for (const m of w.memories.filter((m) => state.notes.includes(m.id))) {
+    el("h3", tr(m.name, lang));
+    el("p", tr(m.body, lang));
+  }
+  button(t("回到圖上", "Return to the drawing"), close, actions(), true);
+}
+function settings() {
+  title("SEVENFOLD CORRIDOR", t("隨身設定", "Preferences"));
+  const setting = (
+    label: string,
+    checked: boolean,
+    fn: (on: boolean) => void,
+  ) => {
+    const row = el("label", "");
+    row.className = "setting";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = checked;
+    row.append(input);
+    el("span", label, row);
+    input.addEventListener("change", () => fn(input.checked));
+  };
+  setting(t("環境聲與音效", "Ambience and sound effects"), sound, (on) => {
+    sound = on;
+    void audio.configure(sound, music);
+    save();
+  });
+  setting(t("鋼琴配樂", "Piano soundtrack"), music, (on) => {
+    music = on;
+    void audio.configure(sound, music);
+    save();
+  });
+  el(
+    "p",
+    t(
+      "配樂：Scott Buckley〈Childhood〉。聲音只會在你開始遊戲後播放。關閉分頁或打開手帳時暫停。",
+      "Music: Childhood by Scott Buckley. Sound begins only after you start playing, and pauses when the tab is hidden or a panel opens.",
+    ),
+  );
+  const a = actions();
+  button(t("重走本幕", "Restart this wing"), restart, a);
+  button(
+    t("清除全部進度", "Erase all progress"),
+    () =>
+      confirm(
+        t(
+          "清除這個瀏覽器的全部測繪進度？",
+          "Erase all surveying progress in this browser?",
+        ),
+        () => {
+          state = initial();
+          hints = 0;
+          shownWin = false;
+          saved = false;
+          save();
+          refresh();
+          intro();
+        },
+      ),
+    a,
+  );
+  button(t("返回", "Return"), close, a, true);
+}
+function confirm(message: string, fn: () => void) {
+  title(t("確認", "PLEASE CONFIRM"), message);
+  el(
+    "p",
+    t("這項操作會替換已保存的進度。", "This will replace the saved progress."),
+  );
+  const a = actions();
+  button(t("取消", "Cancel"), close, a);
+  button(t("確定", "Confirm"), fn, a, true);
+}
+function restart() {
+  confirm(t("重新測繪這一幕？", "Survey this wing again?"), () => {
+    state = enter(state, state.wing, WINGS[state.wing]);
+    shownWin = false;
+    hints = 0;
+    save();
+    refresh();
+    intro();
+  });
+}
+function chapters() {
+  title(
+    t("四幅最後的圖", "FOUR FINAL DRAWINGS"),
+    t("測繪目錄", "Survey index"),
+  );
+  WINGS.forEach((w, i) => {
+    const row = el("div", "");
+    row.className = "chapter-row";
+    el("span", `${i + 1} / ${tr(w.title, lang)}`, row);
+    const unlocked = i === 0 || state.completed.includes(i - 1);
+    const b = button(
+      state.completed.includes(i) ? t("重訪", "Revisit") : t("進入", "Enter"),
+      () => {
+        if (i === state.wing) {
+          close();
+          return;
+        }
+        confirm(
+          t(
+            "切換這一幕，並保存新的起點？",
+            "Switch wings and save at the new entrance?",
+          ),
+          () => {
+            state = enter(state, i, w);
+            shownWin = false;
+            hints = 0;
+            save();
+            refresh();
+            intro();
+          },
+        );
+      },
+      row,
+    );
+    b.disabled = !unlocked;
+  });
+  button(t("返回", "Return"), close, actions(), true);
+}
+function win() {
+  shownWin = true;
+  const final = state.wing === WINGS.length - 1;
+  title(
+    t("測繪完成", "DRAWING COMPLETE"),
+    final
+      ? t("海一直都在", "The sea has always been here")
+      : t("這一幅，可以留下了", "This drawing can stay"),
+  );
+  el(
+    "p",
+    final
+      ? t(
+          "你把最初的木牌放在窗邊。晨光照過五十年的走廊，海風翻動最後一頁。\n\n旅館會消失，走過這裡的人不會。",
+          "You set the first nameplate beside the window. Dawn crosses fifty years of corridor; a sea breeze turns the final page.\n\nThe inn will be gone. The lives that passed through it remain.",
+        )
+      : t(
+          "物件回到了它等待的那一天。收好這張圖，下一條走廊仍留著未說完的話。",
+          "The keepsake has reached the day that waited for it. Fold this drawing away; another corridor still holds an unfinished conversation.",
+        ),
+  );
+  el(
+    "p",
+    t(
+      "可以先關閉這一頁，留在當前景色裡。",
+      "You may close this page and linger in the scene.",
+    ),
+  );
+  const a = actions();
+  button(t("留下看海", "Stay a little longer"), close, a);
+  button(
+    final
+      ? t("測繪目錄", "Survey index")
+      : t("走向下一幕", "Enter the next wing"),
+    () => {
+      if (final) {
+        chapters();
+        return;
+      }
+      state = enter(state, state.wing + 1, WINGS[state.wing + 1]);
+      hints = 0;
+      shownWin = false;
+      save();
+      refresh();
+      intro();
+    },
+    a,
+    true,
+  );
+}
+function interact() {
+  if (modal.open) return;
+  if (state.finished) {
+    win();
+    return;
+  }
+  const w = WINGS[state.wing],
+    m = nearest(state, w);
+  if (m) {
+    if (m.needs && !state.items.includes(m.needs)) {
+      title(tr(m.name, lang), t("鎖還沒有打開", "Still locked"));
+      el(
+        "p",
+        w.id === "lantern"
+          ? t(
+              "漆盒要用南布草間的發條鑰打開。",
+              "The box needs the winding key from the south linen room.",
+            )
+          : t(
+              "櫃子的凹痕，像是在等雨傘間的銅片。",
+              "The cabinet’s notches match the plate in the umbrella alcove.",
+            ),
+      );
+      audio.cue("locked");
+    } else {
+      state = collect(state, w, m.id);
+      audio.cue("pickup");
+      title(String(era(w.mode, state.sheet)), tr(m.name, lang));
+      el("p", tr(m.body, lang));
+      save();
+    }
+    button(t("收好，繼續走", "Close and keep walking"), close, actions(), true);
+    refresh();
+    return;
+  }
+  if (Math.hypot(state.pos.x - w.goal.x, state.pos.y - w.goal.y) < 43) {
+    const next = complete(state, w);
+    if (next.finished) {
+      state = next;
+      audio.cue("win");
+      save();
+      refresh();
+      setTimeout(() => {
+        if (!shownWin && state.finished) win();
+      }, 800);
+    } else {
+      audio.cue("locked");
+      title(
+        tr(w.goalName, lang),
+        t("還有一件事沒完成", "Something still waits"),
+      );
+      el("p", tr(w.hints[2], lang));
+      if (w.goalNotes.length)
+        el(
+          "p",
+          t(
+            `五個年代的便箋：${w.goalNotes.filter((n) => state.notes.includes(n)).length} / 5`,
+            `Notes from five decades: ${w.goalNotes.filter((n) => state.notes.includes(n)).length} / 5`,
+          ),
+        );
+      button(t("再去看看", "Look again"), close, actions(), true);
+    }
+    return;
+  }
+  text(
+    "nearby",
+    t("靠近信件或門，再按互動。", "Approach a note or exit to interact."),
+  );
+}
+function credits() {
+  title(
+    t("素材與製作", "MATERIALS & CREDITS"),
+    t("留在頁角的名字", "Names in the margin"),
+  );
+  el(
+    "p",
+    t(
+      "遊戲設計與程式：又尋數位工作室 YFind Digital Studio。配音尚未加入。",
+      "Game design and code: YFind Digital Studio. No voice-over is included.",
+    ),
+  );
+  const links: [string, string][] = [
+    [
+      "“Childhood” by Scott Buckley — CC BY 4.0. Complete composition; re-encoded, played at reduced volume.",
+      "https://www.scottbuckley.com.au/library/childhood/",
+    ],
+    [
+      "Creative Commons Attribution 4.0",
+      "https://creativecommons.org/licenses/by/4.0/",
+    ],
+    [
+      "Sea: Waves — DenisChardonnet / BigSoundBank · CC0",
+      "https://bigsoundbank.com/sea-waves-s0266.html",
+    ],
+    [
+      "Rain, clock and paper — Joseph SARDIN / BigSoundBank · CC0",
+      "https://bigsoundbank.com/",
+    ],
+    [
+      "Tatami Mat — Charlotte Baglioni / Poly Haven · CC0",
+      "https://polyhaven.com/a/tatami_mat",
+    ],
+    [
+      "Wood Floor — Dimitrios Savva / Poly Haven · CC0",
+      "https://polyhaven.com/a/wood_floor",
+    ],
+  ];
+  for (const [name, url] of links) {
+    const p = el("p", "");
+    p.className = "credit";
+    const a = el("a", name, p);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+  el(
+    "p",
+    "Noto Serif TC · Cormorant · IBM Plex Mono — SIL Open Font License 1.1.",
+  );
+  el(
+    "p",
+    t(
+      "實錄聲音依情境重新混合，並非在虛構旅館現場錄製。材質縮圖與調色；腳步、木聲與提示音另以程式合成。若分享遊戲影片，請在說明中保留 Scott Buckley 的配樂署名與授權連結。",
+      "Field recordings are adapted for this fictional inn, not recordings from its location. Textures are resized and tinted. Footsteps and cues are synthesized. When sharing gameplay videos, include Scott Buckley’s music credit and license link in the description.",
+    ),
+  );
+  button(t("返回", "Return"), close, actions(), true);
+}
+function refresh() {
+  const w = WINGS[state.wing];
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  text("brand", t("回廊七日", "Sevenfold Corridor"));
+  for (const [id, zh, en] of [
+    ["journal", "手帳", "Journal"],
+    ["help", "說明", "Guide"],
+    ["settings", "設定", "Settings"],
+    ["credits", "素材鳴謝", "Credits"],
+    ["report", "回報問題", "Report"],
+    ["paper-label", "當前紙頁", "Current paper"],
+    ["objective-label", "這一幅的委託", "The commission"],
+    ["pocket-label", "隨身物件", "Keepsakes"],
+    ["chapters", "測繪目錄", "Survey index"],
+    ["hint", "需要一點提示", "A little hint"],
+  ] as const)
+    text(id, t(zh, en));
+  text("language", t("EN", "繁中"));
+  text("chapter", tr(w.subtitle, lang));
+  text("wing-title", tr(w.title, lang));
+  text(
+    "survey-stamp",
+    state.finished ? t("已歸檔", "SURVEYED") : t("測繪中", "FIELD NOTES"),
+  );
+  text("year", String(era(w.mode, state.sheet)));
+  text(
+    "weather",
+    rainy(w.mode, state.sheet)
+      ? t("簷下的雨", "Rain on the eaves")
+      : era(w.mode, state.sheet) === 1949
+        ? t("創館清晨", "The first dawn")
+        : t("海風與暮色", "Sea breeze & evening"),
+  );
+  text("objective", tr(w.intro, lang));
+  text("hint-text", hints ? tr(w.hints[Math.min(hints - 1, 2)], lang) : "");
+  const names = w.memories.filter(
+    (m) => m.item && state.items.includes(m.item),
+  );
+  text(
+    "items",
+    names.length
+      ? names.map((m) => tr(m.name, lang)).join(" / ")
+      : t("口袋裡還沒有物件。", "Your pockets are empty."),
+  );
+  text(
+    "progress",
+    `${state.completed.length} / 4 · ${t("已完成", "surveyed")}`,
+  );
+  text(
+    "touch-tip",
+    t(
+      "點按地板走路，靠近紙條再閱讀。可縮放查看整張圖。",
+      "Tap the floor to walk; approach a note to read. Zoom out for the whole plan.",
+    ),
+  );
+  canvas.setAttribute(
+    "aria-label",
+    t(
+      "旅館平面圖。方向鍵移動，E 閱讀或開門。",
+      "Inn floorplan. Arrow keys to move; E to read or open.",
+    ),
+  );
+  q("home").setAttribute("aria-label", t("遊戲說明", "Game guide"));
+  q("papers").replaceChildren();
+  const rows =
+    w.mode === "dual2x2"
+      ? [
+          [0, 0],
+          [0, 1],
+          [1, 0],
+          [1, 1],
+        ]
+      : Array.from(
+          { length: w.mode === "cycle2" ? 2 : w.mode === "cycle3" ? 3 : 5 },
+          (_, i) => [i, 0],
+        );
+  for (const [b0, b1] of rows) {
+    const s = { b0, b1 };
+    const label =
+      String(era(w.mode, s)).slice(2) +
+      (w.mode === "dual2x2" ? (b1 ? t("雨", " R") : t("晴", " C")) : "");
+    const a = el("span", label, q("papers"));
+    a.className =
+      "paper" + (sheetKey(s) === sheetKey(state.sheet) ? " active" : "");
+    if (sheetKey(s) === sheetKey(state.sheet))
+      a.setAttribute("aria-current", "true");
+  }
+  audio.scene(
+    rainy(w.mode, state.sheet),
+    w.branches.some((b) => b.kind === "clock"),
+  );
+  updateNearby();
+}
+function updateNearby() {
+  const w = WINGS[state.wing],
+    m = nearest(state, w),
+    exit = Math.hypot(state.pos.x - w.goal.x, state.pos.y - w.goal.y) < 43;
+  const label = state.finished
+    ? t(
+        "這一幕已完成，可以繼續停留。",
+        "This wing is complete. You may linger.",
+      )
+    : m
+      ? tr(m.name, lang)
+      : exit
+        ? tr(w.goalName, lang)
+        : t(
+            "沿走廊探索；朱紅紙條可閱讀。",
+            "Explore the corridors; red-edged notes can be read.",
+          );
+  text("nearby", label);
+  text(
+    "interact",
+    state.finished
+      ? t("完成頁", "Completion")
+      : m
+        ? t("閱讀 · E", "Read · E")
+        : t("開門 · E", "Open · E"),
+  );
+  q<HTMLButtonElement>("interact").disabled = !state.finished && !m && !exit;
+  canvas.dataset.position = `${state.pos.x.toFixed(2)},${state.pos.y.toFixed(2)}`;
+  canvas.dataset.sheet = sheetKey(state.sheet);
+  canvas.dataset.wing = String(state.wing);
+}
+const audio = new RyokanAudio((message) => {
+  console.warn("Audio", message);
+  text(
+    "save-state",
+    t("音訊未能播放；遊戲仍可繼續。", "Audio unavailable; you can still play."),
+  );
+});
+let render: Drafting;
+function fail(error: unknown) {
+  alive = false;
+  audio.pause();
+  q("app").hidden = true;
+  q("error-boundary").hidden = false;
+  text("error-message", error instanceof Error ? error.message : String(error));
+  console.error("ErrorBoundary", error);
+}
+function frame(time: number) {
+  if (!alive) return;
+  try {
+    const dt = Math.min(0.05, Math.max(0, (time - last) / 1000));
+    last = time;
+    const w = WINGS[state.wing];
+    if (!modal.open && !document.hidden && focused && !state.finished) {
+      elapsed += dt;
+      state.seconds += dt;
+      let dir = pointerDirection ?? {
+        x:
+          (keys.has("d") || keys.has("arrowright") ? 1 : 0) -
+          (keys.has("a") || keys.has("arrowleft") ? 1 : 0),
+        y:
+          (keys.has("s") || keys.has("arrowdown") ? 1 : 0) -
+          (keys.has("w") || keys.has("arrowup") ? 1 : 0),
+      };
+      if (dir.x || dir.y) {
+        route = [];
+        destination = null;
+      } else if (route.length) {
+        let next = route[0];
+        if (Math.hypot(next.x - state.pos.x, next.y - state.pos.y) < 3) {
+          route.shift();
+          next = route[0];
+        }
+        if (next) dir = { x: next.x - state.pos.x, y: next.y - state.pos.y };
+      }
+      const result = move(state, w, dir, dt);
+      state = result.state;
+      stepDistance += result.moved;
+      if (stepDistance > 32) {
+        audio.cue("step");
+        stepDistance = 0;
+      }
+      if (result.shifted) {
+        audio.cue("turn");
+        if (destination) route = pathTo(state, w, destination);
+        refresh();
+        save();
+      }
+      if ((dir.x || dir.y) && result.moved < 0.1) {
+        stuck += dt;
+        if (stuck > 0.3) {
+          route = [];
+          destination = null;
+          stuck = 0;
+        }
+      } else stuck = 0;
+      if (time - lastSave > 2500) {
+        save();
+        lastSave = time;
+      }
+      updateNearby();
+    }
+    render.render(state, w, lang, time / 1000, route);
+    requestAnimationFrame(frame);
+  } catch (e) {
+    fail(e);
+  }
+}
+try {
+  restore();
+  render = new Drafting(canvas);
+  render.zoom = innerWidth < 640 ? 1.5 : 1;
+  audio.enabled = sound;
+  audio.music = music;
+  refresh();
+  q("home").addEventListener("click", (e) => {
+    e.preventDefault();
+    help();
+  });
+  q("help").onclick = help;
+  q("journal").onclick = journal;
+  q("settings").onclick = settings;
+  q("chapters").onclick = chapters;
+  q("credits").onclick = credits;
+  q("interact").onclick = interact;
+  q("hint").onclick = () => {
+    hints = Math.min(3, hints + 1);
+    refresh();
+  };
+  q("language").onclick = () => {
+    lang = lang === "zh" ? "en" : "zh";
+    refresh();
+    save();
+  };
+  q("zoom-in").onclick = () => {
+    render.zoom = Math.min(2.5, render.zoom + 0.25);
+  };
+  q("zoom-out").onclick = () => {
+    render.zoom = Math.max(1, render.zoom - 0.25);
+  };
+  modal.addEventListener("close", () => {
+    keys.clear();
+    pointerDirection = null;
+    void audio.resume();
+    canvas.focus({ preventScroll: true });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (modal.open) return;
+    if (
+      ["INPUT", "TEXTAREA", "SELECT"].includes(
+        (e.target as HTMLElement).tagName,
+      )
+    )
+      return;
+    const k = e.key.toLowerCase();
+    if (
+      (k === " " || k === "enter") &&
+      (e.target as HTMLElement).closest("button,a")
+    )
+      return;
+    if (
+      [
+        "arrowup",
+        "arrowdown",
+        "arrowleft",
+        "arrowright",
+        "w",
+        "a",
+        "s",
+        "d",
+        " ",
+        "e",
+        "r",
+        "m",
+      ].includes(k)
+    )
+      e.preventDefault();
+    if (k === "e" || k === " ") {
+      if (!e.repeat) interact();
+      return;
+    }
+    if (k === "r" && !e.repeat) {
+      restart();
+      return;
+    }
+    if (k === "m" && !e.repeat) {
+      sound = !sound;
+      void audio.configure(sound, music, true);
+      save();
+      return;
+    }
+    keys.add(k);
+  });
+  document.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+  window.addEventListener("blur", () => {
+    focused = false;
+    keys.clear();
+    pointerDirection = null;
+    route = [];
+    audio.pause();
+    save();
+  });
+  window.addEventListener("focus", () => {
+    focused = true;
+    if (!modal.open) void audio.resume();
+  });
+  document.addEventListener("visibilitychange", () => {
+    keys.clear();
+    pointerDirection = null;
+    if (document.hidden) {
+      audio.pause();
+      save();
+    } else if (!modal.open) void audio.resume();
+  });
+  canvas.addEventListener("pointerdown", (e) => {
+    if (modal.open || state.finished) return;
+    e.preventDefault();
+    canvas.focus({ preventScroll: true });
+    destination = render.world(e.clientX, e.clientY);
+    route = pathTo(state, WINGS[state.wing], destination);
+    if (!route.length)
+      text(
+        "nearby",
+        t(
+          "這裡無法直接走到，試試旁邊的走廊。",
+          "That spot is blocked. Try the corridor beside it.",
+        ),
+      );
+    void audio.resume();
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-dir]").forEach((b) => {
+    const directions: Record<string, Point> = {
+      up: { x: 0, y: -1 },
+      down: { x: 0, y: 1 },
+      left: { x: -1, y: 0 },
+      right: { x: 1, y: 0 },
+    };
+    b.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      b.setPointerCapture(e.pointerId);
+      pointerDirection = directions[b.dataset.dir!];
+      void audio.resume();
+    });
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
+      b.addEventListener(event, () => (pointerDirection = null));
+  });
+  if (typeof ResizeObserver !== "undefined") {
+    observer = new ResizeObserver(() =>
+      render.render(state, WINGS[state.wing], lang, elapsed, route),
+    );
+    observer.observe(q("blueprintFrame"));
+  }
+  q("reload").onclick = () => location.reload();
+  q("clear-save").onclick = () => {
+    try {
+      localStorage.removeItem(KEY);
+      location.reload();
+    } catch (e) {
+      text("error-message", String(e));
+    }
+  };
+  window.addEventListener("error", (e) => fail(e.error ?? e.message));
+  window.addEventListener("pagehide", () => {
+    save();
+    audio.destroy();
+    observer?.disconnect();
+  });
+  intro();
+  requestAnimationFrame(frame);
+} catch (e) {
+  fail(e);
+}

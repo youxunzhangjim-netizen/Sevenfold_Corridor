@@ -1,0 +1,68 @@
+# 回廊七日 · Sevenfold Corridor
+
+海邊老旅館「潮見莊」最後一夜的測繪探索遊戲。沿庭院繞行，走進同一張平面圖的不同年代，把遺留的物件帶回它等待的那一天。
+
+## 開啟
+
+直接雙擊 `sevenfold_corridor.html`，用 Chrome、Edge、Firefox 或 Safari 開啟。圖片、字型與音訊全部內嵌，可斷網遊玩。這是瀏覽器遊戲，尚未封裝成 Steam／桌面安裝程式。
+
+若要本機預覽網站：
+
+```powershell
+npm ci
+npm run build
+node scripts/preview.mjs
+```
+
+開啟 `http://127.0.0.1:4179`。預設繁中，右上角可切英文。
+
+## 遊戲內容
+
+1. **中庭古井**：1999／1989 兩個年代；在二〇四號房取銅鑰，帶回東門。
+2. **三世迴廊**：1999／1989／1979 三個夏天；跨年代取得發條鑰與祭典木札。
+3. **雨與鐘聲**：西井改變年份、東鐘改變天氣；四種組合解開館長櫃子。
+4. **海風長廊**：逐次走回 1949 年創館清晨；讀齊五個年代的便箋，帶名牌到露臺。
+
+包含教學、三層提示、閱讀手帳、物件清單、章節重訪、重走確認、本機自動存檔與可停留的結局。沒有倒數催促；閱讀面板開啟或分頁失焦時暫停。
+
+方向鍵／WASD 移動，E 或空白鍵互動，R 重走本幕，M 靜音。也可點按地板走路；手機提供方向按鈕與縮放。角色是朱紅色測繪員，朱紅紙條可閱讀，門上的 × 表示當前年代關閉。
+
+## 音效與美術
+
+保留建築描圖紙、墨線、木地板、榻榻米與朱印的風格；各年代有不同紙色、雨景與燈籠。使用 Poly Haven 的 CC0 材質、BigSoundBank 的 CC0 海浪／雨聲／掛鐘／翻紙實錄，以及 Scott Buckley 的 CC BY 4.0 配樂 **Childhood**。完整來源見 `ASSETS.md` 與 `THIRD_PARTY_NOTICES.txt`。配樂可獨立關閉；本輪沒有配音。
+
+## 儲存與隱私
+
+只使用此瀏覽器的 localStorage，沒有帳號、同步、分析追蹤或對外傳送資料。清除瀏覽器資料、改用另一台裝置或從本機檔換到正式網站，進度不會自動移轉。匯入的舊進度會經 Zod 與幾何／關卡驗證；不合法資料回到安全入口。這不是付費授權系統。
+
+## 部署 Cloudflare Pages
+
+1. 建立本專案自己的 GitHub repository，提交本專案來源與必要素材。
+2. 在 Cloudflare Pages 連接該 repository。
+3. Build command：`npm run build`；Output directory：`dist`；Root directory 留空（本專案是 repo 根目錄時）。
+4. 部署後測試主網址、手機、語言切換、存檔與音訊；保留 `THIRD_PARTY_NOTICES.txt` 及 `licenses/`。
+5. 若拍遊戲影片，描述欄保留 Scott Buckley 配樂署名與 CC BY 4.0 連結。
+
+目前沒有設定 SevenfoldCorridor 專屬遠端，也沒有替你建立或發布公開網站。
+
+## 維護與驗證
+
+```powershell
+npm run typecheck
+npm run test
+npm run build
+node scripts/verify_all.mjs
+```
+
+原始零散 HTML 與規格保存在 `archive/`；以 `src/` 為唯一維護來源。`MASTER_SPEC.md` 保留原規格；其中第五／六幕、手繪疊圖與幾何附錄仍是後續設計，不能當成已實作。四幕內容已建置；**30 分鐘首次遊玩目標仍需要真人測試，不能由自動通關時間證明，也未宣稱達到 Steam 商業版內容量**。
+
+完整程式結構見 `AGENTS.md`。目前不在原八款產品的 Graphify 註冊清單中。
+
+出品：又尋數位工作室 YFind Digital Studio。
+
+## GitHub 與部署
+
+完整專案：https://github.com/youxunzhangjim-netizen/Sevenfold_Corridor。安裝 `npm ci` 後執行 `node scripts/verify_all.mjs`（瀏覽器測試先執行 `npx playwright install chromium`）。Cloudflare 靜態部署的建置指令為 `npm run build`，輸出目錄為 `dist`。公開 GitHub 原始碼不會自動建立遊戲網址。
+
+素材授權與來源保留在專案的素材清單及授權文件；公開原始碼本身不代表授予第三方素材額外權利。
+

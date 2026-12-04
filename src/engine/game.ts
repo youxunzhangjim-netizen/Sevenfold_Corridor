@@ -1,0 +1,253 @@
+import { z } from "zod";
+import {
+  WORLD,
+  sheetKey,
+  type State,
+  type Sheet,
+  type Wing,
+  type Point,
+  type Mode,
+} from "./model";
+import { crossings, overlaps } from "./geometry";
+export function initial(wing = 0): State {
+  return {
+    wing,
+    sheet: { b0: 0, b1: 0 },
+    pos: { x: 340, y: 500 },
+    items: [],
+    notes: [],
+    completed: [],
+    steps: 0,
+    turns: 0,
+    seconds: 0,
+    finished: false,
+  };
+}
+export function turn(mode: Mode, s: Sheet, axis: 0 | 1, delta: number): Sheet {
+  if (!Number.isInteger(delta)) throw new Error("Invalid turn");
+  if (mode === "dual2x2")
+    return axis === 0
+      ? { ...s, b0: (((s.b0 + delta) % 2) + 2) % 2 }
+      : { ...s, b1: (((s.b1 + delta) % 2) + 2) % 2 };
+  const n = mode === "cycle2" ? 2 : 3;
+  return {
+    b0:
+      mode === "log_spiral"
+        ? Math.max(0, Math.min(4, s.b0 + delta))
+        : (((s.b0 + delta) % n) + n) % n,
+    b1: 0,
+  };
+}
+export function solids(w: Wing, s: Sheet) {
+  return [
+    ...w.walls,
+    ...w.rooms.filter((r) => !r.open.includes(sheetKey(s))).map((r) => r.door),
+  ];
+}
+export function move(state: State, w: Wing, direction: Point, dt: number) {
+  if (![direction.x, direction.y, dt].every(Number.isFinite) || dt < 0)
+    throw new Error("Invalid input");
+  const s: State = {
+    ...state,
+    pos: { ...state.pos },
+    sheet: { ...state.sheet },
+  };
+  let shifted = 0;
+  const len = Math.hypot(direction.x, direction.y);
+  if (!len || s.finished) return { state: s, moved: 0, shifted };
+  const distance = WORLD.speed * Math.min(dt, 0.1),
+    n = Math.max(1, Math.ceil(distance / WORLD.maxStep));
+  let travelled = 0;
+  for (let i = 0; i < n; i++) {
+    const dx = ((direction.x / len) * distance) / n,
+      dy = ((direction.y / len) * distance) / n;
+    for (const d of [
+      { x: dx, y: 0 },
+      { x: 0, y: dy },
+    ]) {
+      const next = { x: s.pos.x + d.x, y: s.pos.y + d.y };
+      if (solids(w, s.sheet).some((r) => overlaps(next, r, WORLD.radius)))
+        continue;
+      let sheet = { ...s.sheet };
+      for (const hit of crossings(s.pos, next, w.branches))
+        sheet = turn(w.mode, sheet, hit.point.axis, hit.delta);
+      if (solids(w, sheet).some((r) => overlaps(next, r, WORLD.radius)))
+        continue;
+      if (sheetKey(sheet) !== sheetKey(s.sheet)) {
+        shifted++;
+        s.turns++;
+      }
+      s.sheet = sheet;
+      travelled += Math.hypot(d.x, d.y);
+      s.pos = next;
+    }
+  }
+  s.steps += travelled;
+  return { state: s, moved: travelled, shifted };
+}
+export function nearest(s: State, w: Wing) {
+  return w.memories
+    .filter(
+      (m) =>
+        m.sheet === sheetKey(s.sheet) &&
+        Math.hypot(m.x - s.pos.x, m.y - s.pos.y) < 43,
+    )
+    .sort(
+      (a, b) =>
+        Math.hypot(a.x - s.pos.x, a.y - s.pos.y) -
+        Math.hypot(b.x - s.pos.x, b.y - s.pos.y),
+    )[0];
+}
+export function collect(s: State, w: Wing, id: string) {
+  const m = nearest(s, w);
+  if (!m || m.id !== id || (m.needs && !s.items.includes(m.needs))) return s;
+  return {
+    ...s,
+    notes: [...new Set([...s.notes, id])],
+    items: m.item ? [...new Set([...s.items, m.item])] : s.items,
+  };
+}
+export function ready(s: State, w: Wing) {
+  return (
+    sheetKey(s.sheet) === w.goalSheet &&
+    w.goalItems.every((x) => s.items.includes(x)) &&
+    w.goalNotes.every((x) => s.notes.includes(x))
+  );
+}
+export function complete(s: State, w: Wing) {
+  if (!ready(s, w) || Math.hypot(s.pos.x - w.goal.x, s.pos.y - w.goal.y) > 43)
+    return s;
+  return {
+    ...s,
+    completed: [...new Set([...s.completed, s.wing])],
+    finished: true,
+  };
+}
+export function enter(s: State, index: number, w: Wing) {
+  return {
+    ...initial(index),
+    pos: { ...w.start },
+    completed: s.completed,
+    steps: s.steps,
+    seconds: s.seconds,
+    turns: s.turns,
+  };
+}
+const saveSchema = z.object({
+  version: z.literal(1),
+  state: z.object({
+    wing: z.number().int().min(0).max(3),
+    sheet: z.object({
+      b0: z.number().int().min(0).max(4),
+      b1: z.number().int().min(0).max(1),
+    }),
+    pos: z.object({
+      x: z.number().min(0).max(WORLD.w),
+      y: z.number().min(0).max(WORLD.h),
+    }),
+    items: z.array(z.string().max(60)).max(30),
+    notes: z.array(z.string().max(60)).max(80),
+    completed: z.array(z.number().int().min(0).max(3)).max(4),
+    steps: z.number().min(0).max(1e9),
+    turns: z.number().int().min(0).max(1e6),
+    seconds: z.number().min(0).max(1e9),
+    finished: z.boolean(),
+  }),
+  lang: z.enum(["zh", "en"]),
+  sound: z.boolean(),
+  music: z.boolean(),
+});
+export function loadSave(input: unknown, wings: Wing[]) {
+  const data = saveSchema.parse(input);
+  const s = data.state,
+    w = wings[s.wing];
+  const limit =
+    w.mode === "cycle2" || w.mode === "dual2x2"
+      ? 1
+      : w.mode === "cycle3"
+        ? 2
+        : 4;
+  if (s.sheet.b0 > limit || (w.mode !== "dual2x2" && s.sheet.b1 !== 0))
+    throw new Error("Invalid paper");
+  if (solids(w, s.sheet).some((r) => overlaps(s.pos, r, WORLD.radius)))
+    throw new Error("Invalid position");
+  if (
+    s.notes.some((id) => !w.memories.some((m) => m.id === id)) ||
+    s.items.some((id) => !w.memories.some((m) => m.item === id))
+  )
+    throw new Error("Unknown memory");
+  if (s.finished && !ready(s, w)) throw new Error("Incomplete wing");
+  return data;
+}
+/** A local walkway route. Doors are replanned after each paper turn; no teleporting. */
+export function pathTo(s: State, w: Wing, target: Point): Point[] {
+  const step = 20,
+    cols = 48,
+    rows = 31;
+  const key = (x: number, y: number) => y * cols + x;
+  const cell = (p: Point) => ({
+    x: Math.floor(p.x / step),
+    y: Math.floor(p.y / step),
+  });
+  const a = cell(s.pos),
+    b = cell(target);
+  const walls = solids(w, s.sheet);
+  const free = (x: number, y: number) =>
+    x >= 0 &&
+    y >= 0 &&
+    x < cols &&
+    y < rows &&
+    !walls.some((r) =>
+      overlaps({ x: x * step + 10, y: y * step + 10 }, r, WORLD.radius),
+    );
+  if (!free(b.x, b.y)) return [];
+  const preserve =
+    (Math.hypot(target.x - w.goal.x, target.y - w.goal.y) < 35 &&
+      sheetKey(s.sheet) === w.goalSheet) ||
+    w.memories.some(
+      (m) =>
+        m.sheet === sheetKey(s.sheet) &&
+        Math.hypot(target.x - m.x, target.y - m.y) < 35,
+    );
+  const queue = [a],
+    visited = new Map<number, number>([[key(a.x, a.y), -1]]);
+  for (let i = 0; i < queue.length; i++) {
+    const c = queue[i];
+    if (c.x === b.x && c.y === b.y) {
+      const out: Point[] = [];
+      let k = key(c.x, c.y);
+      while (visited.get(k) !== -1) {
+        out.push({
+          x: (k % cols) * step + 10,
+          y: Math.floor(k / cols) * step + 10,
+        });
+        k = visited.get(k)!;
+      }
+      return out.reverse();
+    }
+    for (const d of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const x = c.x + d[0],
+        y = c.y + d[1],
+        k = key(x, y);
+      if (
+        !visited.has(k) &&
+        free(x, y) &&
+        (!preserve ||
+          !crossings(
+            { x: c.x * step + 10, y: c.y * step + 10 },
+            { x: x * step + 10, y: y * step + 10 },
+            w.branches,
+          ).length)
+      ) {
+        visited.set(k, key(c.x, c.y));
+        queue.push({ x, y });
+      }
+    }
+  }
+  return [];
+}
