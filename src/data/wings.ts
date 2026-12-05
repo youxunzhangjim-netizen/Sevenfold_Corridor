@@ -139,8 +139,8 @@ export const WINGS: Wing[] = [
     goalName: ["東門", "East entrance"],
     hints: [
       [
-        "先讀井西側的信。繞井時，年份紙頁會悄悄改變。",
-        "Read the letter west of the well. Walking around it changes the paper year.",
+        "先讀井西側的信。繞井一圈後，看看紙頁上的年份。",
+        "Read the letter west of the well. Circle the well, then check the year on the paper.",
       ],
       [
         "從井的左側往上，經過上方，再沿右側向下，最後走回左側。進入一九八九年的二〇四號房。",
@@ -237,7 +237,7 @@ export const WINGS: Wing[] = [
         "festival-letter",
         ["空著的座位", "The empty place"],
         [
-          "她每年多擺一副碗筷。不是為了等待，而是讓旅館記得來過的人。",
+          "她每年多擺一副碗筷，讓旅館記得來過的人。",
           "Every year she laid an extra place, so the inn would remember those who had come.",
         ],
         755,

@@ -70,7 +70,7 @@ function save() {
   text(
     "save-state",
     storageError
-      ? t("此瀏覽器無法保存進度", "Local saving is unavailable")
+      ? t("無法儲存；關閉後可能遺失進度", "Cannot save; progress may be lost when you close")
       : t("進度僅存在此瀏覽器", "Saved only in this browser"),
   );
 }
@@ -114,7 +114,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 }
 function title(kicker: string, heading: string) {
   empty();
-  el("span", kicker).className = "eyebrow";
+  if (/^\d{4}$/.test(kicker)) el("span", kicker).className = "note-year";
   el("h2", heading);
 }
 function button(
@@ -147,8 +147,8 @@ function intro() {
   el(
     "p",
     t(
-      "方向鍵 / WASD 移動；E 或空白鍵閱讀、開門。也可點按地板走路。紅衣測繪員是你，朱紅小紙條可以閱讀。",
-      "Move with arrows / WASD; press E or Space to read or open a door. You can also tap the floor to walk. You are the surveyor in red; red-edged notes can be read.",
+      "你是圖上的紅衣測繪員。用方向鍵、WASD 或點按地板移動；走近朱紅紙條或門，按 E 或空白鍵互動。",
+      "You are the surveyor in red. Move with the arrow keys, WASD or a tap on the floor. Approach a red-edged note or door, then press E or Space.",
     ),
   );
   const a = actions();
@@ -168,7 +168,7 @@ function intro() {
 function help() {
   title(
     t("測繪員的小冊", "THE SURVEYOR’S NOTES"),
-    t("沿著走廊，慢慢讀", "Take your time"),
+    t("探索旅館", "Exploring the inn"),
   );
   el(
     "p",
@@ -189,7 +189,7 @@ function help() {
 function journal() {
   title(
     t("潮見莊 · 測繪手帳", "SHIOMI-SO · FIELD JOURNAL"),
-    t("收進紙頁的片刻", "Moments on paper"),
+    t("測繪手帳", "Field journal"),
   );
   const w = WINGS[state.wing];
   if (!state.notes.length)
@@ -258,20 +258,21 @@ function settings() {
           refresh();
           intro();
         },
+        t("清除全部進度", "Erase all progress"),
       ),
     a,
   );
   button(t("返回", "Return"), close, a, true);
 }
-function confirm(message: string, fn: () => void) {
+function confirm(message: string, fn: () => void, actionLabel = t("重走本幕", "Restart this wing")) {
   title(t("確認", "PLEASE CONFIRM"), message);
   el(
     "p",
-    t("這項操作會替換已保存的進度。", "This will replace the saved progress."),
+    t("這會取代已儲存的進度，無法復原。", "This replaces your saved progress and cannot be undone."),
   );
   const a = actions();
   button(t("取消", "Cancel"), close, a);
-  button(t("確定", "Confirm"), fn, a, true);
+  button(actionLabel, fn, a, true);
 }
 function restart() {
   confirm(t("重新測繪這一幕？", "Survey this wing again?"), () => {
@@ -313,6 +314,7 @@ function chapters() {
             refresh();
             intro();
           },
+          t("切換章節", "Switch wings"),
         );
       },
       row,
@@ -443,7 +445,7 @@ function interact() {
 function credits() {
   title(
     t("素材與製作", "MATERIALS & CREDITS"),
-    t("留在頁角的名字", "Names in the margin"),
+    t("素材與製作", "Materials and credits"),
   );
   el(
     "p",

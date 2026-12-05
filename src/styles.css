@@ -33,6 +33,7 @@ button:hover {
 }
 button:focus-visible,
 a:focus-visible,
+input:focus-visible,
 canvas:focus-visible {
   outline: 2px solid var(--red);
   outline-offset: 3px;
@@ -338,10 +339,11 @@ dialog h3 {
 dialog p {
   line-height: 2;
   white-space: pre-line;
-  font-size: 14px;
-  margin: 12px 0;
+  font-size: 15px;
+  max-width: 56ch;
+  margin: 12px 0 18px;
 }
-dialog .eyebrow {
+dialog .note-year {
   font:
     11px Mono,
     monospace;
@@ -367,7 +369,6 @@ dialog .eyebrow {
   align-items: center;
   gap: 14px;
   padding: 15px 0;
-  border-bottom: 1px solid var(--line);
   font-size: 14px;
 }
 .setting input {
@@ -623,3 +624,12 @@ html[lang="en"] .wordmark strong {
 }
 
 .offline-download{display:inline-block;padding:5px 8px;margin:3px 5px;color:inherit;border-bottom:1px solid currentColor;font:inherit;font-size:12px;line-height:1.4;text-underline-offset:3px}.offline-download:focus-visible{outline:2px solid currentColor;outline-offset:3px}.offline-download [lang="en"]{display:none}html:lang(en) .offline-download [lang="zh-Hant"]{display:none}html:lang(en) .offline-download [lang="en"]{display:inline}
+
+/* Reading pages keep one edge; controls carry their own emphasis. */
+.wordmark small { display: none; }
+dialog .dialog-actions button:not(.primary) { background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+dialog .dialog-actions button:not(.primary):hover { background: #ded4bd; }
+.setting + .setting { border-top: 1px solid var(--line); }
+.dialog-actions { align-items: center; }
+.setting input { flex-shrink: 0; }
+#save-state { line-height: 1.6; }
