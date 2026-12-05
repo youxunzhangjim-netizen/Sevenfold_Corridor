@@ -66,3 +66,17 @@ node scripts/verify_all.mjs
 
 素材授權與來源保留在專案的素材清單及授權文件；公開原始碼本身不代表授予第三方素材額外權利。
 
+
+## Cloudflare Workers deployment — 2026-12-05
+
+This repository now includes `wrangler.jsonc` for the existing **sevenfold-corridor** Worker. It builds and serves only `dist/` and enables the public workers.dev URL. Local folder nesting under Games does not change the repository root.
+
+- Repository branch: `main`; root directory: `/`.
+- Workers build command: leave empty; the Wrangler custom build runs `npm run build`. An existing `npm run build` setting is also safe, but runs the build twice.
+- Deploy command: `npx wrangler@4.169.1 deploy` (the default `npx wrangler deploy` also reads this configuration).
+- Public URL: https://sevenfold-corridor.youxunzhangjim.workers.dev/
+- For a separate Pages project: build `npm run build`, output `dist`; no Worker deploy command.
+
+The original startup failed at deployment: the dashboard-created Worker had no game release and its public subdomain was disabled. A Git push alone is insufficient without static-asset configuration. After publishing, verify the title, actual game interaction, CSP, and offline download. Secrets and source folders are not deployment assets. Prior notes above saying no repository or hosting was configured describe earlier milestones and are superseded here.
+
+Official configuration: https://developers.cloudflare.com/workers/static-assets/binding/ ; custom builds: https://developers.cloudflare.com/workers/wrangler/custom-builds/ .
