@@ -1,3 +1,6 @@
+import {drawBaked} from '../assets/baked';
+import {onionSkin} from "./onionSkinOverlay";
+import {PERIOD_OBJECTS} from "../data/periodObjects";
 import {
   WORLD,
   era,
@@ -21,6 +24,10 @@ export class Drafting {
   private oy = 0;
   private color = [244, 239, 228];
   zoom = 1;
+  graphicsQuality=true;
+  previousSheet={b0:0,b1:0};
+  activeProp="";
+  propTime=0;
   reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   constructor(private canvas: HTMLCanvasElement) {
     const c = canvas.getContext("2d");
@@ -174,6 +181,7 @@ export class Drafting {
         c.drawImage(this.tatami, r.x, r.y, r.w, r.h);
         c.restore();
       }
+      c.save();c.globalAlpha=.20;drawBaked(c,'tatami',r.x+r.w/2,r.y+r.h*.65,Math.min(r.w,r.h)*1.2,false);c.restore();
       c.save();
       c.strokeStyle = "#5b624b55";
       c.lineWidth = 1;
@@ -237,6 +245,7 @@ export class Drafting {
       c.setLineDash([3, 6]);
       this.line(b.x, 383, b.x, 557, "#81776155", 0.65);
       c.setLineDash([]);
+      if(drawBaked(c,b.kind,b.x,b.y,116,this.graphicsQuality)){this.text(tr(b.label,lang),b.x,b.y+63,12);continue;}
       if (b.kind === "well") {
         c.fillStyle = "#a5a998";
         c.beginPath();
@@ -358,13 +367,16 @@ export class Drafting {
       c.stroke();
       c.setLineDash([]);
     }
-    if (overlay) {
-      c.save();
-      c.globalAlpha = 0.24;
-      c.strokeStyle = "#546b79";
-      c.lineWidth = 2;
-      for (const r of w.rooms) c.strokeRect(r.x + 3, r.y - 3, r.w, r.h);
-      c.restore();
+    if (overlay) onionSkin(c,w,this.previousSheet);
+    for(const prop of PERIOD_OBJECTS){
+      const active=this.activeProp===prop.id&&time-this.propTime<2;
+      const bob=active&&!this.reduced?Math.sin((time-this.propTime)*12)*4:0;
+      c.save();c.translate(prop.x,prop.y);c.strokeStyle='#594a35';c.fillStyle='#ded1af';c.lineWidth=1.5;
+      if(prop.id==='radio'){c.fillRect(-13,-8,26,16);c.strokeRect(-13,-8,26,16);for(let x=-8;x<4;x+=3)this.line(x,-5,x,5,'#806d4c');this.line(5,-7,12,-20);}
+      else if(prop.id==='boots'){for(const x of [-8,3]){c.fillStyle='#5e6c5e';c.fillRect(x,-11,7,18);c.fillRect(x,4,11,6);}}
+      else if(prop.id==='chime'){this.line(0,-18,bob,-5);c.beginPath();c.arc(bob,0,7,Math.PI,0);c.stroke();this.line(bob,0,bob*2,16);}
+      else{for(let x=-12;x<=12;x+=6){c.beginPath();c.moveTo(x,-18);c.quadraticCurveTo(x+4+bob,0,x+bob,18);c.stroke();}}
+      if(active){c.strokeStyle='#a94332';c.beginPath();c.arc(0,0,22+Math.abs(bob),0,Math.PI*2);c.stroke();}c.restore();
     }
     const pulse = this.reduced ? 0 : Math.sin(time * 3) * 1.4;
     c.fillStyle = "#463b2c20";

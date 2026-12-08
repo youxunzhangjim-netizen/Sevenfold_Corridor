@@ -1,3 +1,5 @@
+import {verifyProductionAssets,optionalGeneratedAssets} from './production-assets.mjs';
+await verifyProductionAssets();
 import { build } from "esbuild";
 import fs from "node:fs/promises";
 import crypto from "node:crypto";
@@ -18,14 +20,14 @@ for (const [name, file, type] of [
   const data = await fs.readFile("src/assets/fonts/" + file);
   fonts += `@font-face{font-family:${name};src:url(data:font/${type === "woff2" ? "woff2" : "ttf"};base64,${data.toString("base64")}) format('${type}');font-display:swap;}`;
 }
-const bundle = await build({
+const bundle = await build({plugins:[optionalGeneratedAssets],
   entryPoints: ["src/app.ts"],
   bundle: true,
   write: false,
   minify: true,
   format: "iife",
   target: "es2022",
-  loader: { ".jpg": "dataurl", ".mp3": "dataurl" },
+  loader: { ".ogg":"dataurl", ".webp":"dataurl",".png":"dataurl", ".jpg": "dataurl", ".mp3": "dataurl" },
 });
 const js = bundle.outputFiles[0].text.replaceAll("</script", "<\\/script");
 const css = fonts + (await fs.readFile("src/styles.css", "utf8"));

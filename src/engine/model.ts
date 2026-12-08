@@ -1,6 +1,6 @@
 export type Lang = "zh" | "en";
 export type Text = readonly [string, string];
-export type Mode = "cycle2" | "cycle3" | "dual2x2" | "log_spiral";
+export type Mode = "cycle2" | "cycle3" | "dual2x2" | "log_spiral" | "memories";
 export interface Point {
   x: number;
   y: number;
@@ -78,7 +78,7 @@ export function sheetKey(s: Sheet) {
   return `${s.b0}:${s.b1}`;
 }
 export function era(mode: Mode, s: Sheet) {
-  return mode === "dual2x2"
+  return mode === "memories" ? [1999,1979,1989,1969,1949,1959][s.b0] : mode === "dual2x2"
     ? [1999, 1979][s.b0]
     : [1999, 1989, 1979, 1969, 1949][s.b0];
 }

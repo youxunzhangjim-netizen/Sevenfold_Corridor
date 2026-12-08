@@ -1,0 +1,200 @@
+{
+  "blender": "5.3.0",
+  "assets": [
+    {
+      "id": "well",
+      "outputPath": "src/assets/generated/well.glb",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "glb",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 664,
+      "resolution": null,
+      "sha256": "d0c00a4a4065b832581be03283408bd2343aaaab2e7da12c11dbb85c74e3ab3d"
+    },
+    {
+      "id": "well",
+      "outputPath": "src/assets/generated/well.png",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "png",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 664,
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "5cc8ab46bec0f7c5714f75d1dacefa9c3cc7a19f676ba4b5ad070f4bd5a8704b"
+    },
+    {
+      "id": "well_normal",
+      "outputPath": "src/assets/generated/well_normal.png",
+      "type": "normal",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "66a745c65c6da60ea7513eb33562db557e4fc2e63cb9b79e2a95f1858f9e8f61"
+    },
+    {
+      "id": "lantern",
+      "outputPath": "src/assets/generated/lantern.glb",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "glb",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 412,
+      "resolution": null,
+      "sha256": "b5a6b416229d5a9d35b69df3447ace20b5392f747b0f811defa5909487c47430"
+    },
+    {
+      "id": "lantern",
+      "outputPath": "src/assets/generated/lantern.png",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "png",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 412,
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "402bf3a9aedc735dd18952298bd9c79367b1b2677a6b1b1d2768722e8e870a65"
+    },
+    {
+      "id": "lantern_normal",
+      "outputPath": "src/assets/generated/lantern_normal.png",
+      "type": "normal",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "1fb20bcae78d89366a333887e915ac41d82da6fb4ee47ad2721bf601d1f148af"
+    },
+    {
+      "id": "clock",
+      "outputPath": "src/assets/generated/clock.glb",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "glb",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 680,
+      "resolution": null,
+      "sha256": "d349e82cd45a2c782b1be5f9170d013a72fd998b01f4ed83675121c7c6c11b49"
+    },
+    {
+      "id": "clock",
+      "outputPath": "src/assets/generated/clock.png",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "png",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 680,
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "7728f222bd329c6c256dde46b0c9a0cf0159abb953689d8047642438302601fd"
+    },
+    {
+      "id": "clock_normal",
+      "outputPath": "src/assets/generated/clock_normal.png",
+      "type": "normal",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "7cc1fd6afbe297f6e4b5ff37664a4f95151cd478166637120fac9deb9f5ce39a"
+    },
+    {
+      "id": "tatami",
+      "outputPath": "src/assets/generated/tatami.glb",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "glb",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 648,
+      "resolution": null,
+      "sha256": "174954ce92d646db6c3b778e7651d6f5f925e036d260d7c1890602554d3df51d"
+    },
+    {
+      "id": "tatami",
+      "outputPath": "src/assets/generated/tatami.png",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "png",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 648,
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "2afc679a222f4c2f9fbefa576b8fee96e095b0d46edb20b1dd8bbcad7e2d9837"
+    },
+    {
+      "id": "tatami_normal",
+      "outputPath": "src/assets/generated/tatami_normal.png",
+      "type": "normal",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "dae1a4632beec72befaee99490ef929d1c9c5567e82d0c0e2b23301f3d0ad35f"
+    },
+    {
+      "id": "pillar",
+      "outputPath": "src/assets/generated/pillar.glb",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "glb",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 432,
+      "resolution": null,
+      "sha256": "d96de6e48e7a502e5d6e80e883bb5aab749eccfa9357a7ccbeb062776f61a986"
+    },
+    {
+      "id": "pillar",
+      "outputPath": "src/assets/generated/pillar.png",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "png",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 432,
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "f136952d4ad92de39a883cd7919a47e484330fe7d912726cd7d935632b863af6"
+    },
+    {
+      "id": "pillar_normal",
+      "outputPath": "src/assets/generated/pillar_normal.png",
+      "type": "normal",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "2fc31e96f15b9e6bbd41ca45ae7d87c0eb45c18b48ad8c2e939a475afc8f9b1b"
+    }
+  ]
+}

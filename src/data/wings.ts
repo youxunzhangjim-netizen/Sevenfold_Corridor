@@ -506,4 +506,13 @@ export const WINGS: Wing[] = [
       ],
     ],
   }),
+  mk({
+    id:'memory',title:['井與鐘的客房','Rooms between well and clock'],subtitle:['第五幅・沒有交出的兩封信','PLATE V · Two undelivered letters'],
+    intro:['井邊留下給母親的信，鐘下留下給孩子的信。先繞誰，旅館就先記起誰。把兩封信帶回同一扇窗。','One letter waits by the well, another beneath the clock. The inn remembers whom you visit first. Bring both letters back to the same window.'],
+    mode:'memories',branches:[branch('well',['古井','Old well'],380,0),branch('clock',['老掛鐘','Old clock'],580,1)],
+    rooms:[room('mother',['母親的客房','Mother’s room'],110,100,false,['5:0'],['井先於鐘，燈便留在窗邊。','Visit the well before the clock; a lamp waits by the window.']),room('child',['孩子的客房','Child’s room'],660,100,false,['1:0'],['鐘先於井，雨鞋便留在門邊。','Visit the clock before the well; boots wait by the door.']),room('return',['歸客間','Returning room'],110,426,true,all,['兩張船票，沒有日期。','Two ferry tickets without dates.']),room('empty',['空房','Empty room'],660,426,true,all,['窗簾每年都洗得很白。','The curtains are washed every year.'])],
+    memories:[memo('mother-letter',['給母親的信','A letter for Mother'],['「井水還很涼。我把燈留著，你晚一點回來也找得到。」','“The well water is still cold. I left the lamp on. You can find us even if you arrive late.”'],205,160,'5:0','mother-letter'),memo('child-letter',['給孩子的信','A letter for the child'],['「鐘停過一次。那天你沒有趕上船，我卻多留了一雙雨鞋。」','“The clock stopped once. You missed the ferry that day. I kept another pair of boots.”'],755,160,'1:0','child-letter')],
+    goal:{x:864,y:310},goalSheet:'0:0',goalItems:['mother-letter','child-letter'],goalNotes:[],goalName:['同一扇窗','The same window'],
+    hints:[['從井左側起步，先繞井，再繞鐘；按住 Tab 看上一頁。','Start left of the well. Circle it, then the clock. Hold Tab to see the previous page.'],['母親在井後鐘前的路上；孩子等在鐘後井前。反向繞行可退回。','Mother waits on the well-then-clock route; the child on clock-then-well. Reverse your loops to return.'],['帶齊兩封信，沿原路反向繞回一九九九年，走到右側窗邊。','Collect both letters, retrace your loops to 1999, then visit the right-hand window.']]
+  }),
 ];

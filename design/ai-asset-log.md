@@ -157,3 +157,14 @@ Pinned source skills installed by the coordinating agent with the official skill
 - [game-ui-ux](https://github.com/parodyband/game-ui-ux/tree/f36ba36201ff210b365e4e8e8b0f184dae76f551/skills/game-ui-ux)
 - [humanizer](https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072)
 - [game-narrative-director](https://github.com/AlterLab-IEU/AlterLab_GameForge/tree/aff1a3a58613a2b78d4b7a5224f29c86414aff85/skills/agents/game-narrative-director)
+
+## 2026-12-08 gameplay and Blender refactor
+
+# AI assistance record
+
+| Scope | Assistance | Human modifications | Status |
+|---|---|---|---|
+| New interaction copy and English translation | Codex, generated during the requested refactor | No human editorial revision is claimed | Integrated for user review; no production publication approval claimed |
+| Procedural Blender scripts | Codex-authored geometric construction, Blender 5.3 rendering | No external character, voice or image references used | Generated outputs recorded with hashes in assets_manifest.json |
+
+No runtime AI characters, generated voice or remote text service is used. Existing licensed recordings retain their licenses. This repository handoff does not claim human authorship review, market-platform certification, or finished commercial balance.

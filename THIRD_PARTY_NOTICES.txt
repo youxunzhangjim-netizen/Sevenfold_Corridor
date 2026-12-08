@@ -50,6 +50,16 @@ IBM Corp. · OFL-1.1
 https://github.com/IBM/plex
 Changes: Unmodified IBM Plex Mono Regular.
 
+audio/footstep_wood_000.ogg
+Kenney · CC0-1.0
+https://kenney.nl/assets/impact-sounds
+Changes: Unmodified sample; runtime gain and playback rate
+
+audio/impactBell_heavy_000.ogg
+Kenney · CC0-1.0
+https://kenney.nl/assets/impact-sounds
+Changes: Unmodified sample; runtime gain and playback rate
+
 'Childhood' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 https://creativecommons.org/licenses/by/4.0/
 
@@ -151,6 +161,31 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
+
+kenney-impact.txt
+	
+
+	Impact Sounds (1.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 19-12-2019
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Request:  http://request.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	http://twitter.com/KenneyNL
 
 NotoSerifTC-OFL.txt
 Copyright 2012 Google Inc. All Rights Reserved.

@@ -38,6 +38,7 @@ try {
 try {
   run(process.execPath, ["scripts/preview-check.mjs"]);
   run(process.execPath, ["scripts/browser-test.mjs"]);
+  run(process.execPath,["scripts/check-fallback.mjs"]);
   await fs.writeFile(
     "reports/verification.json",
     JSON.stringify(

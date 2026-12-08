@@ -68,8 +68,8 @@
     "author": "Google / Noto project",
     "license": "OFL-1.1",
     "changes": "Weight 450, WOFF2 subset of all current game strings.",
-    "bytes": 114404,
-    "sha256": "898661f0b9f9e1cbab3f3be026fa25144b34ba522053c114a13b585325a521ec"
+    "bytes": 118896,
+    "sha256": "096872ea2dca32500d8f73a94b49167c5aaf9ada55677d595d4622248d982165"
   },
   {
     "file": "fonts/cormorant.ttf",
@@ -88,5 +88,23 @@
     "changes": "Unmodified IBM Plex Mono Regular.",
     "bytes": 135580,
     "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+  },
+  {
+    "file": "audio/footstep_wood_000.ogg",
+    "author": "Kenney",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "license": "CC0-1.0",
+    "changes": "Unmodified sample; runtime gain and playback rate",
+    "bytes": 5949,
+    "sha256": "5f1c252942a220d658121bd9417448cd19649ded9fff2ff15f6e50899373ce8e"
+  },
+  {
+    "file": "audio/impactBell_heavy_000.ogg",
+    "author": "Kenney",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "license": "CC0-1.0",
+    "changes": "Unmodified sample; runtime gain and playback rate",
+    "bytes": 13915,
+    "sha256": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f"
   }
 ]

@@ -1,0 +1,19 @@
+import well from './generated/well.webp';
+import wellNormal from './generated/well_normal.webp';
+import lantern from './generated/lantern.webp';
+import lanternNormal from './generated/lantern_normal.webp';
+import clock from './generated/clock.webp';
+import clockNormal from './generated/clock_normal.webp';
+import tatami from './generated/tatami.webp';
+import tatamiNormal from './generated/tatami_normal.webp';
+import pillar from './generated/pillar.webp';
+import pillarNormal from './generated/pillar_normal.webp';
+import {StudioAssetLoader} from '../shared/AssetLoader';
+const loader=new StudioAssetLoader();
+const sources:Record<string,string>={well,lantern,clock,tatami,pillar,wellNormal,lanternNormal,clockNormal,tatamiNormal,pillarNormal};
+export const baked:Record<string,HTMLImageElement|null>={};
+export const assetsReady=Promise.all(Object.entries(sources).map(async([id,source])=>{baked[id]=await loader.loadSpriteOrNull(source);}));
+export function drawBaked(c:CanvasRenderingContext2D,id:string,x:number,y:number,size:number,quality=true){
+ const img=baked[id];if(!img)return false;c.drawImage(img,x-size/2,y-size*.64,size,size);
+ const normal=baked[id+'Normal'];if(quality&&normal){c.save();c.globalCompositeOperation='soft-light';c.globalAlpha=.09;c.drawImage(normal,x-size/2,y-size*.64,size,size);c.restore();}return true;
+}

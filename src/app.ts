@@ -1,3 +1,4 @@
+import {PERIOD_OBJECTS} from "./data/periodObjects";
 import { WINGS } from "./data/wings";
 import {
   initial,
@@ -12,6 +13,7 @@ import {
 } from "./engine/game";
 import {
   tr,
+  WORLD,
   era,
   rainy,
   sheetKey,
@@ -50,6 +52,7 @@ let state: State = initial(),
   stuck = 0,
   alive = true,
   focused = true,
+  onionHeld = false,
   shownWin = false,
   observer: ResizeObserver | undefined;
 const t = (zh: string, en: string) => (lang === "zh" ? zh : en);
@@ -227,6 +230,7 @@ function settings() {
     void audio.configure(sound, music);
     save();
   });
+  setting(t("材質細節","Material detail"),render.graphicsQuality,(on)=>{render.graphicsQuality=on;});
   setting(t("鋼琴配樂", "Piano soundtrack"), music, (on) => {
     music = on;
     void audio.configure(sound, music);
@@ -286,7 +290,7 @@ function restart() {
 }
 function chapters() {
   title(
-    t("四幅最後的圖", "FOUR FINAL DRAWINGS"),
+    t("五幅最後的圖", "FIVE FINAL DRAWINGS"),
     t("測繪目錄", "Survey index"),
   );
   WINGS.forEach((w, i) => {
@@ -336,8 +340,8 @@ function win() {
     "p",
     final
       ? t(
-          "你把最初的木牌放在窗邊。晨光照過五十年的走廊，海風翻動最後一頁。\n\n旅館會消失，走過這裡的人不會。",
-          "You set the first nameplate beside the window. Dawn crosses fifty years of corridor; a sea breeze turns the final page.\n\nThe inn will be gone. The lives that passed through it remain.",
+          "你把兩封信並排放在窗邊。晨光照過母親與孩子住過的客房，海風翻動最後一頁。\n\n旅館會消失，走過這裡的人不會。",
+          "You place the two letters side by side. Dawn reaches the rooms where mother and child stayed; a sea breeze turns the final page.\n\nThe inn will be gone. The lives that passed through it remain.",
         )
       : t(
           "物件回到了它等待的那一天。收好這張圖，下一條走廊仍留著未說完的話。",
@@ -379,6 +383,8 @@ function interact() {
     win();
     return;
   }
+  const prop=PERIOD_OBJECTS.find(p=>Math.hypot(p.x-state.pos.x,p.y-state.pos.y)<43);
+  if(prop){render.activeProp=prop.id;render.propTime=last/1000;audio.object(prop.id);text('nearby',tr(prop.name,lang));return;}
   const w = WINGS[state.wing],
     m = nearest(state, w);
   if (m) {
@@ -507,6 +513,8 @@ function refresh() {
   text("brand", t("回廊七日", "Sevenfold Corridor"));
   for (const [id, zh, en] of [
     ["journal", "手帳", "Journal"],
+    ["blueprint","疊影 · Tab","Trace · Tab"],
+    ["field-notes","圖框","Field notes"],
     ["help", "說明", "Guide"],
     ["settings", "設定", "Settings"],
     ["credits", "素材鳴謝", "Credits"],
@@ -549,7 +557,7 @@ function refresh() {
   );
   text(
     "progress",
-    `${state.completed.length} / 4 · ${t("已完成", "surveyed")}`,
+    `${state.completed.length} / ${WINGS.length} · ${t("已完成", "surveyed")}`,
   );
   text(
     "touch-tip",
@@ -576,7 +584,7 @@ function refresh() {
           [1, 1],
         ]
       : Array.from(
-          { length: w.mode === "cycle2" ? 2 : w.mode === "cycle3" ? 3 : 5 },
+          { length: w.mode === "cycle2" ? 2 : w.mode === "cycle3" ? 3 : w.mode==="memories"?6:5 },
           (_, i) => [i, 0],
         );
   for (const [b0, b1] of rows) {
@@ -585,6 +593,7 @@ function refresh() {
       String(era(w.mode, s)).slice(2) +
       (w.mode === "dual2x2" ? (b1 ? t("雨", " R") : t("晴", " C")) : "");
     const a = el("span", label, q("papers"));
+    a.tabIndex=0;const notes=w.memories.filter(m=>m.sheet===sheetKey(s)&&state.notes.includes(m.id));a.title=notes.map(m=>tr(m.name,lang)+'\n'+tr(m.body,lang)).join('\n\n')||label;a.setAttribute('aria-label',a.title);
     a.className =
       "paper" + (sheetKey(s) === sheetKey(state.sheet) ? " active" : "");
     if (sheetKey(s) === sheetKey(state.sheet))
@@ -622,7 +631,9 @@ function updateNearby() {
         ? t("閱讀 · E", "Read · E")
         : t("開門 · E", "Open · E"),
   );
-  q<HTMLButtonElement>("interact").disabled = !state.finished && !m && !exit;
+  const prop=PERIOD_OBJECTS.find(p=>Math.hypot(p.x-state.pos.x,p.y-state.pos.y)<43);
+  if(prop){text('nearby',tr(prop.name,lang));text('interact',t('輕觸 · E','Touch · E'));}
+  q<HTMLButtonElement>("interact").disabled = !state.finished && !m && !exit && !prop;
   canvas.dataset.position = `${state.pos.x.toFixed(2)},${state.pos.y.toFixed(2)}`;
   canvas.dataset.sheet = sheetKey(state.sheet);
   canvas.dataset.wing = String(state.wing);
@@ -665,13 +676,15 @@ function frame(time: number) {
         destination = null;
       } else if (route.length) {
         let next = route[0];
-        if (Math.hypot(next.x - state.pos.x, next.y - state.pos.y) < 3) {
+        if (Math.hypot(next.x - state.pos.x, next.y - state.pos.y) < .03) {
           route.shift();
           next = route[0];
         }
         if (next) dir = { x: next.x - state.pos.x, y: next.y - state.pos.y };
       }
-      const result = move(state, w, dir, dt);
+      const stepTime=route.length?Math.min(dt,Math.hypot(dir.x,dir.y)/WORLD.speed):dt;
+      const result = move(state, w, dir, stepTime);
+      if(result.shifted)render.previousSheet={...state.sheet};
       state = result.state;
       stepDistance += result.moved;
       if (stepDistance > 32) {
@@ -698,7 +711,8 @@ function frame(time: number) {
       }
       updateNearby();
     }
-    render.render(state, w, lang, time / 1000, route);
+    render.render(state, w, lang, time / 1000, route,onionHeld);
+    canvas.dataset.onion=String(onionHeld);
     requestAnimationFrame(frame);
   } catch (e) {
     fail(e);
@@ -707,7 +721,7 @@ function frame(time: number) {
 try {
   restore();
   render = new Drafting(canvas);
-  render.zoom = innerWidth < 640 ? 1.5 : 1;
+  render.zoom = innerWidth < 640 ? 2.5 : 1;
   audio.enabled = sound;
   audio.music = music;
   refresh();
@@ -716,6 +730,8 @@ try {
     help();
   });
   q("help").onclick = help;
+  q('blueprint').onclick=()=>{onionHeld=!onionHeld;q('blueprint').setAttribute('aria-pressed',String(onionHeld));};
+  q('field-notes').onclick=()=>{q('field-panel').classList.toggle('expanded');};
   q("journal").onclick = journal;
   q("settings").onclick = settings;
   q("chapters").onclick = chapters;
@@ -751,6 +767,7 @@ try {
     )
       return;
     const k = e.key.toLowerCase();
+    if(k==='tab'&&document.activeElement===canvas){e.preventDefault();onionHeld=true;return;}
     if (
       (k === " " || k === "enter") &&
       (e.target as HTMLElement).closest("button,a")
@@ -789,9 +806,9 @@ try {
     }
     keys.add(k);
   });
-  document.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+  document.addEventListener("keyup", (e) => {keys.delete(e.key.toLowerCase());if(e.key==='Tab')onionHeld=false;});
   window.addEventListener("blur", () => {
-    focused = false;
+    focused = false;onionHeld=false;
     keys.clear();
     pointerDirection = null;
     route = [];

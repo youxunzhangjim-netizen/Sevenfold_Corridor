@@ -1,3 +1,4 @@
+import {memoryTurn} from "./memoryOrder";
 import { z } from "zod";
 import {
   WORLD,
@@ -25,6 +26,7 @@ export function initial(wing = 0): State {
 }
 export function turn(mode: Mode, s: Sheet, axis: 0 | 1, delta: number): Sheet {
   if (!Number.isInteger(delta)) throw new Error("Invalid turn");
+  if(mode==="memories")return {b0:memoryTurn(s.b0,axis,delta),b1:0};
   if (mode === "dual2x2")
     return axis === 0
       ? { ...s, b0: (((s.b0 + delta) % 2) + 2) % 2 }
@@ -136,9 +138,9 @@ export function enter(s: State, index: number, w: Wing) {
 const saveSchema = z.object({
   version: z.literal(1),
   state: z.object({
-    wing: z.number().int().min(0).max(3),
+    wing: z.number().int().min(0).max(4),
     sheet: z.object({
-      b0: z.number().int().min(0).max(4),
+      b0: z.number().int().min(0).max(5),
       b1: z.number().int().min(0).max(1),
     }),
     pos: z.object({
@@ -147,7 +149,7 @@ const saveSchema = z.object({
     }),
     items: z.array(z.string().max(60)).max(30),
     notes: z.array(z.string().max(60)).max(80),
-    completed: z.array(z.number().int().min(0).max(3)).max(4),
+    completed: z.array(z.number().int().min(0).max(4)).max(5),
     steps: z.number().min(0).max(1e9),
     turns: z.number().int().min(0).max(1e6),
     seconds: z.number().min(0).max(1e9),
@@ -161,7 +163,7 @@ export function loadSave(input: unknown, wings: Wing[]) {
   const data = saveSchema.parse(input);
   const s = data.state,
     w = wings[s.wing];
-  const limit =
+  const limit = w.mode==="memories"?5:
     w.mode === "cycle2" || w.mode === "dual2x2"
       ? 1
       : w.mode === "cycle3"

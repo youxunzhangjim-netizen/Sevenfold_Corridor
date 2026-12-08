@@ -1,3 +1,6 @@
+import stepSample from '../assets/audio/footstep_wood_000.ogg';
+import bellSample from '../assets/audio/impactBell_heavy_000.ogg';
+import {StudioAssetLoader} from '../shared/AssetLoader';
 import sea from "../assets/audio/sea.mp3";
 import rain from "../assets/audio/rain.mp3";
 import clock from "../assets/audio/clock.mp3";
@@ -6,6 +9,9 @@ import paper from "../assets/audio/paper.mp3";
 /** All media is embedded. No network calls, microphone, autoplay or voice synthesis. */
 export class RyokanAudio {
   private ctx: AudioContext | null = null;
+  private loader=new StudioAssetLoader();
+  private samples=new Map<string,AudioBuffer>();
+  private sampleVoices=new Set<AudioBufferSourceNode>();
   private ambience = [sea, rain, clock, piano].map((url) => {
     const a = new Audio(url);
     a.loop = true;
@@ -26,6 +32,7 @@ export class RyokanAudio {
     if (this.unavailable) return;
     try {
       this.ctx ??= new AudioContext();
+      if(!this.samples.size)for(const [id,url] of [['step',stepSample],['bell',bellSample]]){const buffer=await this.loader.loadAudioBufferOrNull(this.ctx,id,url);if(buffer)this.samples.set(id,buffer);}
       await this.ctx.resume();
       this.active = true;
       this.paused = false;
@@ -82,6 +89,7 @@ export class RyokanAudio {
   }
   pause() {
     this.paused = true;
+    this.sampleVoices.forEach(v=>v.stop());this.sampleVoices.clear();
     this.oneShots.forEach((a) => a.pause());
     this.oneShots = [];
     this.ambience.forEach((a) => a.pause());
@@ -99,6 +107,7 @@ export class RyokanAudio {
       this.ctx.state !== "running"
     )
       return;
+    if(kind==='step'&&this.sample('step',.09))return;
     const c = this.ctx,
       t = c.currentTime;
     const notes =
@@ -139,6 +148,15 @@ export class RyokanAudio {
       a.volume = 0.18;
       void a.play().catch((e) => this.problem(String(e)));
     }
+  }
+  private sample(id:string,gain:number,rate=1){
+    const c=this.ctx,b=this.samples.get(id);if(!c||!b||!this.enabled||this.paused||this.sampleVoices.size>=8)return false;
+    const src=c.createBufferSource(),volume=c.createGain();src.buffer=b;src.playbackRate.value=rate;volume.gain.value=gain;src.connect(volume);volume.connect(c.destination);this.sampleVoices.add(src);src.onended=()=>{this.sampleVoices.delete(src);src.disconnect();volume.disconnect();};src.start();return true;
+  }
+  object(id:'radio'|'boots'|'chime'|'curtain'){
+    if(id==='boots'){this.cue('step');return;}if(id==='chime'&&this.sample('bell',.075,1.9))return;
+    if(id==='curtain'){this.cue('turn');return;}
+    const c=this.ctx;if(!c||!this.enabled||this.paused)return;const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(440,c.currentTime);o.frequency.exponentialRampToValueAtTime(350,c.currentTime+.3);g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.018,c.currentTime+.06);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.7);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.72);
   }
   destroy() {
     this.pause();

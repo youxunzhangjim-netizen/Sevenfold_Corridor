@@ -1,0 +1,472 @@
+{
+  "gameId": "Sevenfold_Corridor",
+  "title": "Sevenfold_Corridor",
+  "blenderVersion": "5.3.0",
+  "polyBudget": {
+    "heroMaxTris": 6000,
+    "modularMaxTris": 1200,
+    "maxTexturePx": 1024
+  },
+  "blenderAssets": [
+    {
+      "id": "well",
+      "outputPath": "src/assets/generated/well.glb",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "glb",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 664,
+      "resolution": null,
+      "sha256": "d0c00a4a4065b832581be03283408bd2343aaaab2e7da12c11dbb85c74e3ab3d"
+    },
+    {
+      "id": "well",
+      "outputPath": "src/assets/generated/well.png",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "png",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 664,
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "5cc8ab46bec0f7c5714f75d1dacefa9c3cc7a19f676ba4b5ad070f4bd5a8704b"
+    },
+    {
+      "id": "well_normal",
+      "outputPath": "src/assets/generated/well_normal.png",
+      "type": "normal",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "66a745c65c6da60ea7513eb33562db557e4fc2e63cb9b79e2a95f1858f9e8f61"
+    },
+    {
+      "id": "lantern",
+      "outputPath": "src/assets/generated/lantern.glb",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "glb",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 412,
+      "resolution": null,
+      "sha256": "b5a6b416229d5a9d35b69df3447ace20b5392f747b0f811defa5909487c47430"
+    },
+    {
+      "id": "lantern",
+      "outputPath": "src/assets/generated/lantern.png",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "png",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 412,
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "402bf3a9aedc735dd18952298bd9c79367b1b2677a6b1b1d2768722e8e870a65"
+    },
+    {
+      "id": "lantern_normal",
+      "outputPath": "src/assets/generated/lantern_normal.png",
+      "type": "normal",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "1fb20bcae78d89366a333887e915ac41d82da6fb4ee47ad2721bf601d1f148af"
+    },
+    {
+      "id": "clock",
+      "outputPath": "src/assets/generated/clock.glb",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "glb",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 680,
+      "resolution": null,
+      "sha256": "d349e82cd45a2c782b1be5f9170d013a72fd998b01f4ed83675121c7c6c11b49"
+    },
+    {
+      "id": "clock",
+      "outputPath": "src/assets/generated/clock.png",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "png",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 680,
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "7728f222bd329c6c256dde46b0c9a0cf0159abb953689d8047642438302601fd"
+    },
+    {
+      "id": "clock_normal",
+      "outputPath": "src/assets/generated/clock_normal.png",
+      "type": "normal",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "7cc1fd6afbe297f6e4b5ff37664a4f95151cd478166637120fac9deb9f5ce39a"
+    },
+    {
+      "id": "tatami",
+      "outputPath": "src/assets/generated/tatami.glb",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "glb",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 648,
+      "resolution": null,
+      "sha256": "174954ce92d646db6c3b778e7651d6f5f925e036d260d7c1890602554d3df51d"
+    },
+    {
+      "id": "tatami",
+      "outputPath": "src/assets/generated/tatami.png",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "png",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 648,
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "2afc679a222f4c2f9fbefa576b8fee96e095b0d46edb20b1dd8bbcad7e2d9837"
+    },
+    {
+      "id": "tatami_normal",
+      "outputPath": "src/assets/generated/tatami_normal.png",
+      "type": "normal",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "dae1a4632beec72befaee99490ef929d1c9c5567e82d0c0e2b23301f3d0ad35f"
+    },
+    {
+      "id": "pillar",
+      "outputPath": "src/assets/generated/pillar.glb",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "glb",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 432,
+      "resolution": null,
+      "sha256": "d96de6e48e7a502e5d6e80e883bb5aab749eccfa9357a7ccbeb062776f61a986"
+    },
+    {
+      "id": "pillar",
+      "outputPath": "src/assets/generated/pillar.png",
+      "script": "scripts/blender/render_ryokan_diorama.py",
+      "type": "png",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "Local reproducible Blender construction",
+      "triangles": 432,
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "f136952d4ad92de39a883cd7919a47e484330fe7d912726cd7d935632b863af6"
+    },
+    {
+      "id": "pillar_normal",
+      "outputPath": "src/assets/generated/pillar_normal.png",
+      "type": "normal",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "2fc31e96f15b9e6bbd41ca45ae7d87c0eb45c18b48ad8c2e939a475afc8f9b1b"
+    },
+    {
+      "id": "clock_webp",
+      "outputPath": "src/assets/generated/clock.webp",
+      "type": "webp",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "src/assets/generated/clock.png",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "c2439946e2ddb0e64a05b8d271a1137327863cac632f3c89d86aeefd20854418"
+    },
+    {
+      "id": "clock_normal_webp",
+      "outputPath": "src/assets/generated/clock_normal.webp",
+      "type": "webp",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "src/assets/generated/clock_normal.png",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "bb8819dfbbb6bec4a4d6b9fa61d94a4ff232eda1eaa05e9bf2b8225de434529a"
+    },
+    {
+      "id": "lantern_webp",
+      "outputPath": "src/assets/generated/lantern.webp",
+      "type": "webp",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "src/assets/generated/lantern.png",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "c5e2384aa31aef030a7e6d230bb910596eefe46c5ecdb856bb6a2a95e0976d89"
+    },
+    {
+      "id": "lantern_normal_webp",
+      "outputPath": "src/assets/generated/lantern_normal.webp",
+      "type": "webp",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "src/assets/generated/lantern_normal.png",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "e4052181abc9c089bc39249ced756d45f72e7812b9ba17fda3bc636a727b9071"
+    },
+    {
+      "id": "pillar_webp",
+      "outputPath": "src/assets/generated/pillar.webp",
+      "type": "webp",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "src/assets/generated/pillar.png",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "9c08beaebd0f68cd3f8f8ef025d922c6dbf047617fb04c47ffc1e7876314e2b1"
+    },
+    {
+      "id": "pillar_normal_webp",
+      "outputPath": "src/assets/generated/pillar_normal.webp",
+      "type": "webp",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "src/assets/generated/pillar_normal.png",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "31f30cf161e828e30990780332b2c2dadd4d98132fe9fba27c3587e2864ca7ea"
+    },
+    {
+      "id": "tatami_webp",
+      "outputPath": "src/assets/generated/tatami.webp",
+      "type": "webp",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "src/assets/generated/tatami.png",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "95f2524693473006475ff78039ff9ddc98eda04c4d973d490532eb4f6fe7fcc7"
+    },
+    {
+      "id": "tatami_normal_webp",
+      "outputPath": "src/assets/generated/tatami_normal.webp",
+      "type": "webp",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "src/assets/generated/tatami_normal.png",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "1b28d853d17586c5a4bd280340b12de114a6c9037ae2d82f21c1d905c77ca1da"
+    },
+    {
+      "id": "well_webp",
+      "outputPath": "src/assets/generated/well.webp",
+      "type": "webp",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "src/assets/generated/well.png",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "0ee072bf516612272309b9df74cd57374858ec91dff79d7d6360df50f818bcb2"
+    },
+    {
+      "id": "well_normal_webp",
+      "outputPath": "src/assets/generated/well_normal.webp",
+      "type": "webp",
+      "status": "ready",
+      "license": "CC0-1.0",
+      "source": "src/assets/generated/well_normal.png",
+      "resolution": [
+        256,
+        256
+      ],
+      "sha256": "b637ab10d539af1d9a9ecd59a4dbb7f52bb4caf90adfee3b59dcd6dd98cd4dc1"
+    }
+  ],
+  "externalCC0Assets": [
+    {
+      "file": "textures/tatami_mat.jpg",
+      "source": "https://polyhaven.com/a/tatami_mat",
+      "author": "Charlotte Baglioni",
+      "license": "CC0-1.0",
+      "changes": "512px resize; runtime tint",
+      "bytes": 21142,
+      "sha256": "97e70fa1cf581b8b9f8450b08fc67134b6ec1253d2461d6baa1e45f977df3cd5",
+      "status": "ready",
+      "outputPath": "src/assets/textures/tatami_mat.jpg"
+    },
+    {
+      "file": "textures/wood_floor.jpg",
+      "source": "https://polyhaven.com/a/wood_floor",
+      "author": "Dimitrios Savva",
+      "license": "CC0-1.0",
+      "changes": "512px resize; runtime tint",
+      "bytes": 21497,
+      "sha256": "c28e385a604cdccc5a7aee1e5dc7321e8bf24e10ac2d5a4cdfd4c44b508e01b0",
+      "status": "ready",
+      "outputPath": "src/assets/textures/wood_floor.jpg"
+    },
+    {
+      "file": "audio/sea.mp3",
+      "source": "https://bigsoundbank.com/sea-waves-s0266.html",
+      "author": "DenisChardonnet",
+      "license": "CC0-1.0",
+      "changes": "58-second excerpt; MP3 80kbps, edge fades",
+      "bytes": 580316,
+      "sha256": "8a37c3215c26db5582ea69f4b5b40c83377fa01b23e17212faf30e20aecd58b1",
+      "status": "ready",
+      "outputPath": "src/assets/audio/sea.mp3"
+    },
+    {
+      "file": "audio/rain.mp3",
+      "source": "https://bigsoundbank.com/summer-rain-on-terrace-s1019.html",
+      "author": "Joseph SARDIN",
+      "license": "CC0-1.0",
+      "changes": "40-second excerpt; MP3 80kbps, edge fades",
+      "bytes": 401140,
+      "sha256": "ef8d1633fe01db3a48a4eca6ea785daafee636ba9db53809088de2aae9876112",
+      "status": "ready",
+      "outputPath": "src/assets/audio/rain.mp3"
+    },
+    {
+      "file": "audio/clock.mp3",
+      "source": "https://bigsoundbank.com/clock-s0007.html",
+      "author": "Joseph SARDIN",
+      "license": "CC0-1.0",
+      "changes": "9-second excerpt; MP3 80kbps, edge fades",
+      "bytes": 91053,
+      "sha256": "4cdb1d4aab6c484104b718e28288f4af42f8c84d9389b4fb9f68a1c634f63bd8",
+      "status": "ready",
+      "outputPath": "src/assets/audio/clock.mp3"
+    },
+    {
+      "file": "audio/paper.mp3",
+      "source": "https://bigsoundbank.com/pages-that-turn-5-s2212.html",
+      "author": "Joseph SARDIN",
+      "license": "CC0-1.0",
+      "changes": "1.8-second excerpt; MP3 80kbps",
+      "bytes": 19095,
+      "sha256": "e9031c5d4ab1c2c7d2c949ce8da7604c21776bf9972a1c20e1905dd6203602c8",
+      "status": "ready",
+      "outputPath": "src/assets/audio/paper.mp3"
+    },
+    {
+      "file": "audio/childhood.mp3",
+      "source": "https://www.scottbuckley.com.au/library/childhood/",
+      "author": "Scott Buckley",
+      "license": "CC-BY-4.0",
+      "changes": "Full work; MP3 96kbps, reduced runtime volume",
+      "bytes": 1646084,
+      "sha256": "a0d0b621ffeccc0ea6710b64fce5b1e590aba64755ea390dcc1be6a4014fa9a8",
+      "status": "ready",
+      "outputPath": "src/assets/audio/childhood.mp3"
+    },
+    {
+      "file": "fonts/noto.woff2",
+      "source": "https://github.com/google/fonts/tree/main/ofl/notoseriftc",
+      "author": "Google / Noto project",
+      "license": "OFL-1.1",
+      "changes": "Weight 450, WOFF2 subset of all current game strings.",
+      "bytes": 118896,
+      "sha256": "096872ea2dca32500d8f73a94b49167c5aaf9ada55677d595d4622248d982165",
+      "status": "ready",
+      "outputPath": "src/assets/fonts/noto.woff2"
+    },
+    {
+      "file": "fonts/cormorant.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+      "author": "Christian Thalmann",
+      "license": "OFL-1.1",
+      "changes": "Local static font from licensed Frostbell font collection.",
+      "bytes": 290392,
+      "sha256": "69e7ae35cba23d962227b86f99217c250e642e4c6f6104b4f3ec465039e4e2d8",
+      "status": "ready",
+      "outputPath": "src/assets/fonts/cormorant.ttf"
+    },
+    {
+      "file": "fonts/plex.ttf",
+      "source": "https://github.com/IBM/plex",
+      "author": "IBM Corp.",
+      "license": "OFL-1.1",
+      "changes": "Unmodified IBM Plex Mono Regular.",
+      "bytes": 135580,
+      "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46",
+      "status": "ready",
+      "outputPath": "src/assets/fonts/plex.ttf"
+    },
+    {
+      "file": "audio/footstep_wood_000.ogg",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "changes": "Unmodified sample; runtime gain and playback rate",
+      "bytes": 5949,
+      "sha256": "5f1c252942a220d658121bd9417448cd19649ded9fff2ff15f6e50899373ce8e",
+      "status": "ready",
+      "outputPath": "src/assets/audio/footstep_wood_000.ogg"
+    },
+    {
+      "file": "audio/impactBell_heavy_000.ogg",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "changes": "Unmodified sample; runtime gain and playback rate",
+      "bytes": 13915,
+      "sha256": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+      "status": "ready",
+      "outputPath": "src/assets/audio/impactBell_heavy_000.ogg"
+    }
+  ],
+  "fallback": "All new generated sprites and models retain procedural rendering; audio retains local synthesis. Existing licensed CC-BY music and recordings retain their original attribution."
+}

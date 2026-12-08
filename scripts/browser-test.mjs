@@ -165,12 +165,21 @@ try {
   assert.equal(await page.locator("#modal").isVisible(), true);
   await page.locator("#modal-content .dialog-actions button").first().click();
   await tick(200);
+  await page.keyboard.press('e');
+  await page.locator('#modal-content .primary').click();
+  await page.locator('#modal-content .primary').click();
+  await tick(100);
+  assert.equal(await page.locator('#map').getAttribute('data-wing'),'4');
+  await page.locator('#map').focus();await page.keyboard.down('Tab');await tick(100);assert.equal(await page.locator('#map').getAttribute('data-onion'),'true');await page.keyboard.up('Tab');await tick(100);assert.equal(await page.locator('#map').getAttribute('data-onion'),'false');
+  const fifth=JSON.parse(await fs.readFile('scripts/fifth-route.json','utf8'));
+  await go(350,510);await route(fifth.mother);assert.equal(await sheet(),'5:0');await read(205,160);await route(fifth.child);assert.equal(await sheet(),'1:0');await read(755,160);await route(fifth.finish);assert.equal(await sheet(),'0:0');
+  await page.screenshot({path:'reports/fifth-rooms.png'});await page.keyboard.press('e');await tick(1100);await page.locator('#modal-content .dialog-actions button').first().click();await tick(200);
   await page.screenshot({ path: "reports/ending.png" });
   const stored = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("yfind.sevenfold.v1")),
   );
-  assert.deepEqual(stored.state.completed, [0, 1, 2, 3]);
-  console.log("Browser: all four wings completed using inputs only");
+  assert.deepEqual(stored.state.completed, [0, 1, 2, 3, 4]);
+  console.log("Browser: all five wings completed using inputs only");
   await page.locator("#language").click();
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
   await page.locator("#settings").click();
@@ -209,9 +218,9 @@ try {
   await page.reload();
   await page.locator("#modal-content .primary").click();
   await tick(200);
-  assert.equal(await page.locator("#map").getAttribute("data-wing"), "3");
+  assert.equal(await page.locator("#map").getAttribute("data-wing"), "4");
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
-  assert.equal(await page.locator("#map").getAttribute("data-sheet"), "4:0");
+  assert.equal(await page.locator("#map").getAttribute("data-sheet"), "0:0");
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -256,8 +265,8 @@ try {
   assert.deepEqual(external, []);
   const result = {
     passed: true,
-    engineCampaign: "four wings; movement and interaction only",
-    browserCampaign: "four wings; pointer and keyboard inputs only",
+    engineCampaign: "five wings; movement and interaction only",
+    browserCampaign: "five wings; pointer and keyboard inputs only",
     checks: [
       "keyboard no scroll",
       "Chinese and English",

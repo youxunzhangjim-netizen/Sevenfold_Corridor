@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import fs from "node:fs/promises";
+import assert from "node:assert/strict";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
@@ -7,11 +8,22 @@ page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => {
   if (m.type() === "error") errors.push(m.text());
 });
+try {
 await page.goto("http://127.0.0.1:4179");
 await page.evaluate(() => document.fonts.ready);
 await page.locator("#modal-content .primary").click();
 await page.waitForTimeout(600);
 await page.screenshot({ path: "reports/desktop-zh.png" });
+const folded=await page.locator("#field-panel").boundingBox();
+await page.locator("#field-panel").hover();
+await page.waitForTimeout(150);
+assert((await page.locator("#field-panel").boundingBox()).width > folded.width);
+assert(await page.locator("#papers .paper").first().isVisible());
+await page.locator("#papers .paper").first().focus();
+assert(await page.locator("#papers .paper").first().getAttribute("aria-label"));
+await page.screenshot({path:"reports/field-notes-hover.png"});
+await page.locator("#map").focus();
+await page.mouse.move(20,400);
 await page.locator("#language").click();
 await page.screenshot({ path: "reports/desktop-en.png" });
 const mobile = await browser.newPage({
@@ -25,6 +37,12 @@ await mobile.goto("http://127.0.0.1:4179");
 await mobile.evaluate(() => document.fonts.ready);
 await mobile.locator("#modal-content .primary").click();
 await mobile.screenshot({ path: "reports/mobile-zh.png" });
+assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+const mapBox=await mobile.locator("#map").boundingBox();
+assert(mapBox.height>680,"Mobile drawing should occupy most of the viewport");
+await mobile.locator("#field-notes").click();
+assert(await mobile.locator("#papers .paper").first().isVisible());
+await mobile.locator("#field-notes").click();
 await mobile.locator("#language").click();
 await mobile.screenshot({ path: "reports/mobile-en.png" });
 console.log(
@@ -40,5 +58,5 @@ console.log(
     2,
   ),
 );
-await browser.close();
-if (errors.length) process.exitCode = 1;
+assert.deepEqual(errors,[]);
+} finally { await browser.close(); }

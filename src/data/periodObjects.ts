@@ -1,0 +1,1 @@
+export const PERIOD_OBJECTS=[{id:'radio',x:90,y:300,name:['收音機','Radio']},{id:'boots',x:320,y:475,name:['雨鞋','Rain boots']},{id:'chime',x:850,y:390,name:['風鈴','Wind chime']},{id:'curtain',x:850,y:210,name:['窗簾','Curtain']}] as const;
