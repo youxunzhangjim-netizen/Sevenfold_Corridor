@@ -158,6 +158,7 @@ const saveSchema = z.object({
   lang: z.enum(["zh", "en"]),
   sound: z.boolean(),
   music: z.boolean(),
+  attemptHints:z.number().int().min(0).max(3).default(3),
 });
 export function loadSave(input: unknown, wings: Wing[]) {
   const data = saveSchema.parse(input);

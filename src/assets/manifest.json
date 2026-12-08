@@ -68,8 +68,8 @@
     "author": "Google / Noto project",
     "license": "OFL-1.1",
     "changes": "Weight 450, WOFF2 subset of all current game strings.",
-    "bytes": 118896,
-    "sha256": "096872ea2dca32500d8f73a94b49167c5aaf9ada55677d595d4622248d982165"
+    "bytes": 121740,
+    "sha256": "41b23385ad8df2dcd6f29d49a7ff8a8a4e11a4065ce9e7196e7b1ffb1a7269ad"
   },
   {
     "file": "fonts/cormorant.ttf",

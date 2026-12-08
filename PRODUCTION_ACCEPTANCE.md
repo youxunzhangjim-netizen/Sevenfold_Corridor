@@ -13,3 +13,14 @@ Run: npm run typecheck; npm test; npm run build; node scripts/verify_all.mjs. Ge
 Limits: this is a playable prototype production pass, not a claim of Steam/IGF release certification, independent player testing, locked 60 FPS on all hardware or human editorial approval of new story/translation. Art is stylized procedural Blender construction; no scanned/commissioned hero models or voice-over were added. AI-assisted text/procedural asset provenance is recorded in design/ai-asset-log.md. No deployment performed.
 
 Watercolor follow-up: strict typecheck/build, desktop/mobile bilingual preview, hover/focus note frame, source design/safety audit and all-generated-art-missing offline fallback passed. Original fiber texture and compositor source are registered in assets_manifest.json; no third-party texture attribution is implied.
+
+
+## Replay records and optional play — 2026-12-08
+
+Five journal records follow five distinct notes, all four distinct period objects, an unhinted wing clear, both fifth-wing letters and completed night rounds. The four objects unlock a separate route: boots in 1999, radio in 1989, chime in 1999, curtain in 1989, then the east exit in 1999. Overlay and extra hints are disabled, but the exact route remains inspectable in the journal. Campaign state and hint count are restored.
+
+Progress uses a versioned, bounded Zod-validated local record (`sevenfold.progress.v1`). Repeated evidence is idempotent; malformed records are retained until explicit recovery. Existing campaign saves migrate without inventing skill achievements. No remote service or new permanent HUD button is introduced. Paired Traditional Chinese/English conditions state the exact predicates. Optional play reuses the existing inn rooms, paper map and period-object sounds.
+
+Checks: deterministic achievement tests cover thresholds, repeats, malformed saves and locked invocation. `scripts/check-achievements.mjs` exercises earning, reload, actual optional controls and a mobile journal. The full verification harness includes this check alongside the existing campaign, assets, offline and safety checks.
+
+Native install validation: `reports/native-clean-validation.json` records an actual npm 10.9.2 clean install with no original node_modules, strict typecheck, 32 tests and production build. Fresh lock generation adds 26 missing platform records; every existing package entry and version is unchanged. Generation-only overrides were removed before installation and are not shipped. The complete five-wing browser campaign passed; after adding an immediate campaign snapshot save at night-round entry, focused unlock/route/restore and fallback checks passed again.

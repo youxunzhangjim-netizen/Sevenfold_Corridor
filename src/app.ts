@@ -1,3 +1,4 @@
+import {ACHIEVEMENTS,NIGHT_CLUE,emptyProgress,parseProgress,record,marks,startNight,visitNight,nightComplete,type NightRun} from './engine/achievements';
 import {PERIOD_OBJECTS} from "./data/periodObjects";
 import { WINGS } from "./data/wings";
 import {
@@ -55,6 +56,18 @@ let state: State = initial(),
   onionHeld = false,
   shownWin = false,
   observer: ResizeObserver | undefined;
+let progress=emptyProgress(),progressRejected=false,night:NightRun|null=null,campaign:State|null=null,campaignHints=0;
+function activeWing(){return night?{...WINGS[0],title:['夜巡','Night rounds'] as Text,intro:NIGHT_CLUE,goalNotes:[],goalItems:[]}:WINGS[state.wing];}
+function earn(id:string){progress=record(progress,id);if(!progressRejected)try{localStorage.setItem('sevenfold.progress.v1',JSON.stringify(progress));}catch(error){console.warn('Achievements not saved',error);}}
+function restoreAchievements(){try{const raw=localStorage.getItem('sevenfold.progress.v1');progress=parseProgress(raw?JSON.parse(raw):null);}catch(error){progressRejected=true;console.warn('Achievement record retained',error);}for(const i of state.completed)earn('clear:'+i);for(const id of state.notes)earn('read:'+WINGS[state.wing].id+':'+id);}
+function leaveNight(){if(campaign){state=campaign;hints=campaignHints;}night=null;campaign=null;onionHeld=false;shownWin=false;save();refresh();}
+function beginNight(){if(progressRejected)return;const fresh=startNight(progress);if(!night){campaign=state;campaignHints=hints;}state=fresh.state;night=fresh.run;hints=0;onionHeld=false;shownWin=false;save();refresh();intro();}
+function achievementRows(){const earned=marks(progress);for(const [id,zh,en,bodyZh,bodyEn] of ACHIEVEMENTS){const row=el('p',t(zh,en)+' · '+t(bodyZh,bodyEn)+' '+(earned[id]?t('已完成','Completed'):t('未完成','Not yet')));row.dataset.achievement=id;row.dataset.earned=String(earned[id]);}
+ el('p',t('查看四件環境物件後可開啟夜巡。夜巡不提供疊影或額外提示，巡查次序可在手帳重讀；原測繪進度保留。','Discover all four objects to unlock night rounds. The overlay and extra hints are disabled; the route list stays in the journal. Your campaign drawing is retained.'));
+ if(night){el('p',tr(NIGHT_CLUE,lang));el('p',t('已巡查：','Inspected: ')+night.next+' / 4');button(t('返回原測繪','Return to campaign'),()=>{leaveNight();close();});}
+ else{const b=button(t('開始夜巡','Begin night rounds'),beginNight);b.id='startNightRounds';b.disabled=!earned.props;}
+ if(progressRejected)button(t('重建無法讀取的成就記錄','Rebuild unreadable achievement record'),()=>confirm(t('清除無法讀取的成就記錄？','Clear the unreadable achievement record?'),()=>{progressRejected=false;progress=emptyProgress();localStorage.setItem('sevenfold.progress.v1',JSON.stringify(progress));journal();}));
+}
 const t = (zh: string, en: string) => (lang === "zh" ? zh : en);
 const text = (id: string, s: string) => {
   q(id).textContent = s;
@@ -63,7 +76,7 @@ function save() {
   try {
     localStorage.setItem(
       KEY,
-      JSON.stringify({ version: 1, state, lang, sound, music }),
+      JSON.stringify({ version: 1, state:campaign??state, lang, sound, music,attemptHints:campaign?campaignHints:hints }),
     );
     storageError = false;
   } catch (e) {
@@ -85,7 +98,7 @@ function restore() {
       state = d.state;
       lang = d.lang;
       sound = d.sound;
-      music = d.music;
+      music = d.music;hints=d.attemptHints;
       saved = true;
     }
   } catch (e) {
@@ -143,7 +156,7 @@ function actions() {
   return a;
 }
 function intro() {
-  const w = WINGS[state.wing];
+  const w = activeWing();
   title(tr(w.subtitle, lang), tr(w.title, lang));
   el("p", tr(w.intro, lang));
   if (startMessage) el("p", startMessage);
@@ -187,6 +200,7 @@ function help() {
       "R: restart this wing · M: mute · Esc: close notes\nThe game pauses while a panel is open or the tab is hidden. Progress stays in this browser on this device. No account, cloud uploads or tracking.",
     ),
   );
+  achievementRows();
   button(t("回到圖上", "Return to the drawing"), close, actions(), true);
 }
 function journal() {
@@ -194,7 +208,7 @@ function journal() {
     t("潮見莊 · 測繪手帳", "SHIOMI-SO · FIELD JOURNAL"),
     t("測繪手帳", "Field journal"),
   );
-  const w = WINGS[state.wing];
+  const w = activeWing();
   if (!state.notes.length)
     el(
       "p",
@@ -207,6 +221,7 @@ function journal() {
     el("h3", tr(m.name, lang));
     el("p", tr(m.body, lang));
   }
+  achievementRows();
   button(t("回到圖上", "Return to the drawing"), close, actions(), true);
 }
 function settings() {
@@ -254,7 +269,8 @@ function settings() {
           "Erase all surveying progress in this browser?",
         ),
         () => {
-          state = initial();
+          if(night)leaveNight();state = initial();progress=emptyProgress();progressRejected=false;
+          try{localStorage.setItem("sevenfold.progress.v1",JSON.stringify(progress));}catch(error){progressRejected=true;console.warn("Achievement reset could not be saved",error);}
           hints = 0;
           shownWin = false;
           saved = false;
@@ -279,8 +295,9 @@ function confirm(message: string, fn: () => void, actionLabel = t("重走本幕"
   button(actionLabel, fn, a, true);
 }
 function restart() {
+  if(night){beginNight();return;}
   confirm(t("重新測繪這一幕？", "Survey this wing again?"), () => {
-    state = enter(state, state.wing, WINGS[state.wing]);
+    state = enter(state, state.wing, activeWing());
     shownWin = false;
     hints = 0;
     save();
@@ -289,6 +306,7 @@ function restart() {
   });
 }
 function chapters() {
+  if(night){journal();return;}
   title(
     t("五幅最後的圖", "FIVE FINAL DRAWINGS"),
     t("測繪目錄", "Survey index"),
@@ -384,8 +402,8 @@ function interact() {
     return;
   }
   const prop=PERIOD_OBJECTS.find(p=>Math.hypot(p.x-state.pos.x,p.y-state.pos.y)<43);
-  if(prop){render.activeProp=prop.id;render.propTime=last/1000;audio.object(prop.id);text('nearby',tr(prop.name,lang));return;}
-  const w = WINGS[state.wing],
+  if(prop){earn('prop:'+prop.id);if(night){night=visitNight(night,prop.id,sheetKey(state.sheet));canvas.dataset.nightStep=String(night.next);text('hint-text',tr(NIGHT_CLUE,lang));}render.activeProp=prop.id;render.propTime=last/1000;audio.object(prop.id);text('nearby',tr(prop.name,lang));return;}
+  const w = activeWing(),
     m = nearest(state, w);
   if (m) {
     if (m.needs && !state.items.includes(m.needs)) {
@@ -404,7 +422,7 @@ function interact() {
       );
       audio.cue("locked");
     } else {
-      state = collect(state, w, m.id);
+      state = collect(state, w, m.id);earn('read:'+w.id+':'+m.id);
       audio.cue("pickup");
       title(String(era(w.mode, state.sheet)), tr(m.name, lang));
       el("p", tr(m.body, lang));
@@ -415,9 +433,10 @@ function interact() {
     return;
   }
   if (Math.hypot(state.pos.x - w.goal.x, state.pos.y - w.goal.y) < 43) {
+    if(night){if(nightComplete(night,state)){earn('night');leaveNight();title('',t('夜巡完成','Night rounds complete'));el('p',t('四處都已巡查，原來的測繪圖已放回桌上。','All four stops are checked. Your campaign drawing is back on the desk.'));button(t('繼續測繪','Continue surveying'),close,actions(),true);}else{title('',t('巡查還沒結束','The rounds are unfinished'));el('p',tr(NIGHT_CLUE,lang));el('p',t('已巡查：','Inspected: ')+night.next+' / 4');button(t('繼續走','Keep walking'),close,actions(),true);}return;}
     const next = complete(state, w);
     if (next.finished) {
-      state = next;
+      state = next;earn('clear:'+state.wing);if(hints===0)earn('clean:'+state.wing);
       audio.cue("win");
       save();
       refresh();
@@ -508,7 +527,8 @@ function credits() {
   button(t("返回", "Return"), close, actions(), true);
 }
 function refresh() {
-  const w = WINGS[state.wing];
+  (q('hint') as HTMLButtonElement).disabled=!!night;(q('blueprint') as HTMLButtonElement).disabled=!!night;canvas.dataset.night=String(!!night);
+  const w = activeWing();
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   text("brand", t("回廊七日", "Sevenfold Corridor"));
   for (const [id, zh, en] of [
@@ -545,7 +565,7 @@ function refresh() {
         : t("海風與暮色", "Sea breeze & evening"),
   );
   text("objective", tr(w.intro, lang));
-  text("hint-text", hints ? tr(w.hints[Math.min(hints - 1, 2)], lang) : "");
+  text("hint-text", night?tr(NIGHT_CLUE,lang):hints ? tr(w.hints[Math.min(hints - 1, 2)], lang) : "");
   const names = w.memories.filter(
     (m) => m.item && state.items.includes(m.item),
   );
@@ -606,7 +626,7 @@ function refresh() {
   updateNearby();
 }
 function updateNearby() {
-  const w = WINGS[state.wing],
+  const w = activeWing(),
     m = nearest(state, w),
     exit = Math.hypot(state.pos.x - w.goal.x, state.pos.y - w.goal.y) < 43;
   const label = state.finished
@@ -659,7 +679,7 @@ function frame(time: number) {
   try {
     const dt = Math.min(0.05, Math.max(0, (time - last) / 1000));
     last = time;
-    const w = WINGS[state.wing];
+    const w = activeWing();
     if (!modal.open && !document.hidden && focused && !state.finished) {
       elapsed += dt;
       state.seconds += dt;
@@ -719,7 +739,7 @@ function frame(time: number) {
   }
 }
 try {
-  restore();
+  restore();restoreAchievements();
   render = new Drafting(canvas);
   render.zoom = innerWidth < 640 ? 2.5 : 1;
   audio.enabled = sound;
@@ -730,7 +750,7 @@ try {
     help();
   });
   q("help").onclick = help;
-  q('blueprint').onclick=()=>{onionHeld=!onionHeld;q('blueprint').setAttribute('aria-pressed',String(onionHeld));};
+  q('blueprint').onclick=()=>{if(night)return;onionHeld=!onionHeld;q('blueprint').setAttribute('aria-pressed',String(onionHeld));};
   q('field-notes').onclick=()=>{q('field-panel').classList.toggle('expanded');};
   q("journal").onclick = journal;
   q("settings").onclick = settings;
@@ -738,7 +758,8 @@ try {
   q("credits").onclick = credits;
   q("interact").onclick = interact;
   q("hint").onclick = () => {
-    hints = Math.min(3, hints + 1);
+    if(night)return;
+    hints = Math.min(3, hints + 1);save();
     refresh();
   };
   q("language").onclick = () => {
@@ -767,7 +788,7 @@ try {
     )
       return;
     const k = e.key.toLowerCase();
-    if(k==='tab'&&document.activeElement===canvas){e.preventDefault();onionHeld=true;return;}
+    if(k==='tab'&&document.activeElement===canvas){e.preventDefault();onionHeld=!night;return;}
     if (
       (k === " " || k === "enter") &&
       (e.target as HTMLElement).closest("button,a")
@@ -832,7 +853,7 @@ try {
     e.preventDefault();
     canvas.focus({ preventScroll: true });
     destination = render.world(e.clientX, e.clientY);
-    route = pathTo(state, WINGS[state.wing], destination);
+    route = pathTo(state, activeWing(), destination);
     if (!route.length)
       text(
         "nearby",
@@ -861,7 +882,7 @@ try {
   });
   if (typeof ResizeObserver !== "undefined") {
     observer = new ResizeObserver(() =>
-      render.render(state, WINGS[state.wing], lang, elapsed, route),
+      render.render(state, activeWing(), lang, elapsed, route),
     );
     observer.observe(q("blueprintFrame"));
   }

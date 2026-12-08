@@ -84,3 +84,12 @@ This repository now includes `wrangler.jsonc` for the existing **sevenfold-corri
 The original startup failed at deployment: the dashboard-created Worker had no game release and its public subdomain was disabled. A Git push alone is insufficient without static-asset configuration. After publishing, verify the title, actual game interaction, CSP, and offline download. Secrets and source folders are not deployment assets. Prior notes above saying no repository or hosting was configured describe earlier milestones and are superseded here.
 
 Official configuration: https://developers.cloudflare.com/workers/static-assets/binding/ ; custom builds: https://developers.cloudflare.com/workers/wrangler/custom-builds/ .
+
+
+## Replay records and optional play — 2026-12-08
+
+Five journal records follow five distinct notes, all four distinct period objects, an unhinted wing clear, both fifth-wing letters and completed night rounds. The four objects unlock a separate route: boots in 1999, radio in 1989, chime in 1999, curtain in 1989, then the east exit in 1999. Overlay and extra hints are disabled, but the exact route remains inspectable in the journal. Campaign state and hint count are restored.
+
+Progress uses a versioned, bounded Zod-validated local record (`sevenfold.progress.v1`). Repeated evidence is idempotent; malformed records are retained until explicit recovery. Existing campaign saves migrate without inventing skill achievements. No remote service or new permanent HUD button is introduced. Paired Traditional Chinese/English conditions state the exact predicates. Optional play reuses the existing inn rooms, paper map and period-object sounds.
+
+Checks: deterministic achievement tests cover thresholds, repeats, malformed saves and locked invocation. `scripts/check-achievements.mjs` exercises earning, reload, actual optional controls and a mobile journal. The full verification harness includes this check alongside the existing campaign, assets, offline and safety checks.

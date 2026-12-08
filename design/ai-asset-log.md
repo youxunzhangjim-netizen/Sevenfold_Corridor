@@ -170,3 +170,6 @@ Pinned source skills installed by the coordinating agent with the official skill
 No runtime AI characters, generated voice or remote text service is used. Existing licensed recordings retain their licenses. This repository handoff does not claim human authorship review, market-platform certification, or finished commercial balance.
 
 2026-12-08 final art follow-up: Codex authored the deterministic Canvas pigment/ink and paper-fiber compositor. This is locally generated source artwork, reviewed in desktop/mobile screenshots; no human editorial or Freestyle-render approval is claimed.
+
+
+2026-12-08 replay additions: Codex authored the achievement predicates, local progression records, optional scene rules and paired zh/en notebook copy. Existing licensed assets and sound cues are reused; no new generated image or voice. Game UI/UX, narrative and humanizer guidance informed implementation. Automated checks and a peer review of wording are engineering review, not a claim of independent human editorial approval.
