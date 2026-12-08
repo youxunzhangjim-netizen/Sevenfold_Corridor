@@ -1,4 +1,5 @@
 import {drawBaked} from '../assets/baked';
+import {paperGrain} from './watercolor';
 import {onionSkin} from "./onionSkinOverlay";
 import {PERIOD_OBJECTS} from "../data/periodObjects";
 import {
@@ -428,5 +429,6 @@ export class Drafting {
         this.line(x, 91, x, 96, "#9a5d3d", 0.5);
       }
     }
+    if(this.graphicsQuality)paperGrain(c);
   }
 }

@@ -168,3 +168,5 @@ Pinned source skills installed by the coordinating agent with the official skill
 | Procedural Blender scripts | Codex-authored geometric construction, Blender 5.3 rendering | No external character, voice or image references used | Generated outputs recorded with hashes in assets_manifest.json |
 
 No runtime AI characters, generated voice or remote text service is used. Existing licensed recordings retain their licenses. This repository handoff does not claim human authorship review, market-platform certification, or finished commercial balance.
+
+2026-12-08 final art follow-up: Codex authored the deterministic Canvas pigment/ink and paper-fiber compositor. This is locally generated source artwork, reviewed in desktop/mobile screenshots; no human editorial or Freestyle-render approval is claimed.

@@ -14,3 +14,5 @@ Blender-generated geometry and rendered sprite/normal passes: CC0-1.0, local rep
 - fonts/plex.ttf — OFL-1.1 — IBM Corp. — https://github.com/IBM/plex
 - audio/footstep_wood_000.ogg — CC0-1.0 — Kenney — https://kenney.nl/assets/impact-sounds
 - audio/impactBell_heavy_000.ogg — CC0-1.0 — Kenney — https://kenney.nl/assets/impact-sounds
+
+Original deterministic paper-fiber texture and pigment/ink compositor: src/render/watercolor.ts, locally authored, CC0-1.0. No scanned third-party paper image is used.

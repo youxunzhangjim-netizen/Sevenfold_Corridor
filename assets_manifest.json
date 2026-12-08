@@ -468,5 +468,15 @@
       "outputPath": "src/assets/audio/impactBell_heavy_000.ogg"
     }
   ],
-  "fallback": "All new generated sprites and models retain procedural rendering; audio retains local synthesis. Existing licensed CC-BY music and recordings retain their original attribution."
+  "fallback": "All new generated sprites and models retain procedural rendering; audio retains local synthesis. Existing licensed CC-BY music and recordings retain their original attribution.",
+  "renderTreatments": [
+    {
+      "id": "watercolor-ink-paper",
+      "source": "src/render/watercolor.ts",
+      "license": "CC0-1.0",
+      "status": "ready",
+      "technique": "Cached Canvas pigment granulation, color/normal edge ink and original deterministic paper fibers",
+      "sha256": "eab3aada88a5eee06cf4fd7ea3c7b2c6654d5cd4bfa123ba200417d29ac9f398"
+    }
+  ]
 }
