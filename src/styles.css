@@ -2,7 +2,7 @@
   box-sizing: border-box;
 }
 :root {
-  font-family: Serif, "Noto Serif TC", serif;
+  font-family: HotelText, "Noto Serif TC", serif;
   color: #303b34;
   background: #eee7d7;
   font-synthesis: none;
@@ -169,7 +169,7 @@ canvas {
 }
 .zoom button {
   font:
-    13px Serif,
+    13px HotelText,
     monospace;
   min-width: 40px;
 }
@@ -394,7 +394,7 @@ dialog .note-year {
 }
 html[lang="en"] h1,
 html[lang="en"] dialog h2 {
-  font-family: Literary, Serif, serif;
+  font-family: Literary, HotelText, serif;
   font-size: 34px;
   letter-spacing: 0.015em;
 }
@@ -639,3 +639,5 @@ dialog .dialog-actions button:not(.primary):hover { background: #ded4bd; }
 @media(max-width:640px){.wordmark{display:none}header{justify-content:center}.plate-head{left:10px}.plate-head h1{font-size:14px}#field-panel:not(.expanded){width:110px}.action-strip p{max-width:62%;font-size:11px}.touch-controls .dpad button{width:38px;height:34px}#blueprintFrame{min-height:0}.drawing{min-height:0}aside#field-panel{max-height:60vh}#field-panel.expanded .brief button{margin:8px 0}}
 
 @media(hover:hover){#field-panel:not(.expanded):hover,#field-panel:not(.expanded):focus-within{width:214px;padding:10px}#field-panel:not(.expanded):hover>*,#field-panel:not(.expanded):focus-within>*{display:block}#field-panel:not(.expanded):hover #papers,#field-panel:not(.expanded):focus-within #papers{display:flex}.paper:hover,.paper:focus-visible{transform:scale(1.35);background:#f7f1df;z-index:4}}
+
+.dialog-actions.entry-actions{display:flex;flex-direction:column;max-width:280px;margin:20px auto;gap:10px}.entry-actions button{min-height:44px}

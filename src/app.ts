@@ -146,6 +146,7 @@ function button(
   return b;
 }
 function close() {
+  if(entryReturn){entryReturn=false;intro();return;}
   modal.close();
   void audio.resume();
   canvas.focus({ preventScroll: true });
@@ -155,6 +156,7 @@ function actions() {
   a.className = "dialog-actions";
   return a;
 }
+let hasEntered=false,entryReturn=false;
 function intro() {
   const w = activeWing();
   title(tr(w.subtitle, lang), tr(w.title, lang));
@@ -167,19 +169,13 @@ function intro() {
       "You are the surveyor in red. Move with the arrow keys, WASD or a tap on the floor. Approach a red-edged note or door, then press E or Space.",
     ),
   );
-  const a = actions();
-  button(
-    saved
-      ? t("繼續測繪", "Continue surveying")
-      : t("走進旅館", "Enter the inn"),
-    () => {
-      close();
-      void audio.unlock();
-    },
-    a,
-    true,
-  );
-  button(t("先看操作", "How to explore"), help, a);
+  const a=actions();a.classList.add('entry-actions');
+  const resume=()=>{hasEntered=true;entryReturn=false;close();void audio.unlock();};
+  if(saved||hasEntered||night)button(t('繼續遊戲','Continue'),resume,a,true).id='entryContinue';
+  button(t('新遊戲','New game'),()=>{if(saved||hasEntered)confirm(t('重新走進第一天的旅館？已取得的成就會保留。','Begin the first day again? Earned achievements will stay.'),()=>{night=null;campaign=null;state=initial();hints=0;shownWin=false;onionHeld=false;save();refresh();resume();},t('新遊戲','New game'));else resume();},a,!saved&&!hasEntered).id='entryNew';
+  button(t('設定','Settings'),()=>{entryReturn=true;settings();},a).id='entrySettings';
+  button(t('成就','Achievements'),()=>{entryReturn=true;title('',t('成就','Achievements'));achievementRows();button(t('返回','Back'),close,actions());},a).id='entryAchievements';
+
 }
 function help() {
   title(
@@ -747,7 +743,7 @@ try {
   refresh();
   q("home").addEventListener("click", (e) => {
     e.preventDefault();
-    help();
+    intro();
   });
   q("help").onclick = help;
   q('blueprint').onclick=()=>{if(night)return;onionHeld=!onionHeld;q('blueprint').setAttribute('aria-pressed',String(onionHeld));};
@@ -773,6 +769,7 @@ try {
   q("zoom-out").onclick = () => {
     render.zoom = Math.max(1, render.zoom - 0.25);
   };
+  modal.addEventListener("cancel",e=>{if(entryReturn){e.preventDefault();close();}});
   modal.addEventListener("close", () => {
     keys.clear();
     pointerDirection = null;

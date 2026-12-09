@@ -93,3 +93,10 @@ Five journal records follow five distinct notes, all four distinct period object
 Progress uses a versioned, bounded Zod-validated local record (`sevenfold.progress.v1`). Repeated evidence is idempotent; malformed records are retained until explicit recovery. Existing campaign saves migrate without inventing skill achievements. No remote service or new permanent HUD button is introduced. Paired Traditional Chinese/English conditions state the exact predicates. Optional play reuses the existing inn rooms, paper map and period-object sounds.
 
 Checks: deterministic achievement tests cover thresholds, repeats, malformed saves and locked invocation. `scripts/check-achievements.mjs` exercises earning, reload, actual optional controls and a mobile journal. The full verification harness includes this check alongside the existing campaign, assets, offline and safety checks.
+
+
+## 2026-12-09 · Typography and desktop layout
+
+修正內嵌中文書體以 Serif 命名、與瀏覽器通用 serif 關鍵字衝突的問題。CSS、Canvas 與打包宣告統一改為 HotelText，對應已授權的 Noto Serif TC；英文文學標題保留 Cormorant。驗證檢查瀏覽器實際使用的字型。
+
+The embedded Chinese face now uses the explicit family name HotelText in CSS, Canvas and the build, avoiding the generic serif keyword. It retains the existing licensed Noto Serif TC subset; English display remains Cormorant. scripts/verify-fonts.mjs checks the face actually rendered offline on desktop and mobile.

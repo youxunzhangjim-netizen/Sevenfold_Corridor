@@ -13,7 +13,7 @@ for (const row of rows) {
 }
 let fonts = "";
 for (const [name, file, type] of [
-  ["Serif", "noto.woff2", "woff2"],
+  ["HotelText", "noto.woff2", "woff2"],
   ["Literary", "cormorant.ttf", "truetype"],
   ["Mono", "plex.ttf", "truetype"],
 ]) {

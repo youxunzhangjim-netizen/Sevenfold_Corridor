@@ -66,7 +66,7 @@ export class Drafting {
     y: number,
     size = 15,
     color = "#41483f",
-    font = "Serif",
+    font = "HotelText",
   ) {
     const c = this.ctx;
     c.fillStyle = color;

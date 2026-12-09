@@ -37,6 +37,7 @@ try {
 }
 try {
   run(process.execPath, ["scripts/preview-check.mjs"]);
+  run(process.execPath, ["scripts/verify-fonts.mjs"]);
   run(process.execPath, ["scripts/browser-test.mjs"]);
   run(process.execPath, ["scripts/check-achievements.mjs"]);
   run(process.execPath,["scripts/check-fallback.mjs"]);
